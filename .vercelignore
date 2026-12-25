@@ -1,0 +1,6 @@
+# Local-only folders that a `vercel deploy` from this machine must not upload.
+.gstack/
+.next/
+node_modules/
+*.tsbuildinfo
+.env*

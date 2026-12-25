@@ -1,29 +1,31 @@
 import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
-import { Experience } from "@/components/Experience";
+import { Effects } from "@/components/Effects";
 import { Hero } from "@/components/Hero";
-import { Offerava } from "@/components/Offerava";
-import { PaperMind } from "@/components/PaperMind";
+import { Intro } from "@/components/Intro";
+import { Projects } from "@/components/Projects";
+import { ScrollEngine } from "@/components/ScrollEngine";
 import { Services } from "@/components/Services";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SmallerBuilds } from "@/components/SmallerBuilds";
+import { Statement } from "@/components/Statement";
+import { Work } from "@/components/Work";
 
 export default function Home() {
   return (
     <>
+      <Intro />
       <SiteHeader />
       <main id="main" tabIndex={-1}>
         <Hero />
+        <Statement />
         <Services />
-        <Experience />
-        <div id="projects">
-          <Offerava />
-          <PaperMind />
-          <SmallerBuilds />
-        </div>
+        <Work />
+        <Projects />
         <About />
       </main>
       <Contact />
+      <ScrollEngine />
+      <Effects />
     </>
   );
 }

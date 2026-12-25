@@ -1,63 +1,85 @@
 # Design
 
-The page sells one thing: Garv builds AI products and B2B platforms, and every claim on the page can be checked. The idea running through it is “exactly once”: payouts that run once, jobs that run once, answers that cite their source. The design follows from that. It shows the proof, adds no ornament, and has one accent.
+The page sells one thing: Garv builds AI products and B2B platforms, and every claim on it can be checked. In December 2026 Garv asked for a bold, immersive look in the spirit of Awwwards portfolios (3D, liquid motion, huge type), so the page now opens on a WebGL scene. The proof rules did not change.
 
 ## Palette
 
-One ground, one ink, one accent. Both schemes are designed; neither is an inversion.
+Black ground, bone type, one signal yellow.
 
-| Token       | Light                  | Dark                     | Use                                      |
-| ----------- | ---------------------- | ------------------------ | ---------------------------------------- |
-| `--paper`   | `#f4f4f0`              | `#121316`                | Page ground                              |
-| `--plate`   | `#e7e7e1`              | `#1c1d22`                | Behind screenshots only                  |
-| `--ink`     | `#17181c`              | `#ecece7`                | Text, the nav action, the footer ground  |
-| `--ink-2`   | `#565a63`              | `#aeb1b8`                | Secondary text                           |
-| `--mark`    | `#ffe14d`              | `#ffe14d`                | Highlighter yellow (see the rule below)  |
-| `--on-mark` | `#17181c`              | `#121316`                | Text on yellow                           |
-| `--rule`    | `rgb(23 24 28 / 0.16)` | `rgb(236 236 231 / 0.16)` | Lines in the real table and build list   |
+| Token         | Value                     | Use                                                        |
+| ------------- | ------------------------- | ---------------------------------------------------------- |
+| `--bg`        | `#000`                    | Page ground                                                |
+| `--bg-2`      | `#0d0d12`                 | Project cards, the menu panel                              |
+| `--bg-3`      | `#16161d`                 | Behind screenshots                                         |
+| `--text`      | `#f2f1ec`                 | Text                                                       |
+| `--muted`     | `#a3a3ad`                 | Secondary text                                             |
+| `--accent`    | `#ffe14d`                 | Main buttons, the highlighted result, the intro, the menu sweep |
+| `--on-accent` | `#0b0b0e`                 | Text on yellow                                             |
+| `--line`      | `rgb(255 255 255 / 0.14)` | Rules                                                      |
 
-Yellow appears in two places only: the main button (“Email me about a project”) and the one highlighted result in the Work table (“0 duplicate payouts”). Don’t add a third.
+The liquid adds ultramarine and bone inks, and only inside the WebGL scene. Don't bring a second accent into the HTML.
 
 ## Type
 
-One family: Schibsted Grotesk (variable, 400–900) through `next/font`. Five sizes, all tokens:
+One family: Archivo through `next/font`, variable in weight (100–900) and width (62–125). Width is a design axis:
 
-- `--size-display` for the name and PaperMind’s typed reply: weight 800, leading 0.9, tracking −0.045em
-- `--size-h2` for section headings: weight 800, tracking −0.03em
-- `--size-lead` for intros and item names (h3)
-- `--size-body` at 18px, leading 1.55
-- `--size-small` for captions and stack lines
+- The hero name is set wide on desktop (wdth 125) and condensed on upright phones (wdth 78), and it widens on load. It is fitted to its column with container units (`--fit` in `globals.css`), with kerning for VA, AV and TA added by hand (`KERNING` in `Hero.tsx`), because the letters are split for the animation.
+- Headings are uppercase, weight 800, at widths 112–125.
+- Body is 1.0625rem; intros use `--size-lead`.
+- Long single words (MARKETPLACES, PAPERMIND) are capped with `cqi` units, so they never push a column wider than the screen.
 
-Copy is left-aligned with lines of 45–75 characters. Use curly quotes, the … character, and a non-breaking space between a number and its unit (`\u00a0` in `src/content.ts`).
+Copy is left-aligned. Use curly quotes and a non-breaking space between a number and its unit (`\u00a0` in `src/content.ts`).
+
+## The scene
+
+One three.js renderer draws two things, in one canvas fixed behind the page:
+
+- `src/lib/fluid.ts` is a GPU stable-fluids simulation (curl, vorticity, pressure, advection). Its dye is drawn as a glossy height field with a highlight.
+- `src/components/ParticleScene.tsx` draws 15,000 particles (6,500 on small screens). They re-form into a new shape for each section (`src/lib/shapes.ts`) and are carried by the fluid's velocity, so they swirl when the liquid moves.
+
+The pointer stirs the liquid, a tap splashes it, scrolling drags it, each new section sends a ripple through it, and the hero and contact keep a slow current going. The fluid sleeps 7 seconds after the last stir. The pixel ratio is capped at 1.5. With reduced motion the scene draws one still frame and skips the fluid.
 
 ## Layout
 
-- One 12-column grid with equal outer margins (16–32px) and a 86rem maximum.
-- Sections sit `--section` apart (104–176px). The spacing is a margin, so anchor links land on headings.
-- Neighbouring sections never share a layout:
-  - Hero: the name at full width.
-  - Services: a sticky heading on the left, the list on the right.
-  - Work: a real table.
-  - Offerava: screenshots.
-  - PaperMind: one sentence at display size.
-  - Smaller builds: rows.
-  - About: prose beside a facts list.
-  - Contact: the page’s only inverted block.
-- Corners are square throughout. Screenshots sit on `--plate`. Buttons are flat.
+The sections run in this order. Each one has a `data-stage` that the scene follows.
+
+1. Hero: the name at full width. On upright phones the shape sits above it.
+2. Statement: one sentence that lights up word by word as you scroll.
+3. Services: pinned, one service at a time, with a progress bar.
+4. Work: four metrics, then a problem, change and result table for each product.
+5. Projects: a horizontal pinned gallery of 3D-tilted cards on screens at least 64rem wide and 40rem tall; a stacked list everywhere else.
+6. About: prose, facts, skills, and a band of skill names that moves with the scroll.
+7. Contact.
 
 ## Motion
 
-- The hero rises in once on load: 80ms steps, 24px, CSS only.
-- The signature move is PaperMind’s refusal, which types itself out the first time it scrolls into view (`TypedReply`, adapted from React Bits’ TextType without GSAP).
-- Everything is visible without JavaScript and with reduced motion. Only transform and opacity animate.
+- Intro: once per session, yellow liquid fills the screen with a counter, then drains. It lasts 2.6 seconds at most and is skipped with reduced motion.
+- Hero: the letters rise and the name widens.
+- Headings rise out of a mask, statement words light up, and the counters count once.
+- Smooth scrolling comes from Lenis. In-page links are handled so they land on the right pinned card.
+- Cursor: a ring that stretches like a drop of liquid (fine pointers only).
+- Images ripple through an SVG displacement filter when they first appear and when hovered.
+- Small-screen menu: a yellow sweep, then the panel, then the links rising with a tilt. Adapted from React Bits' Staggered Menu, in CSS only.
+- PaperMind's refusal types itself out. Adapted from React Bits' TextType, without GSAP.
 
-## Don’t
+Only transform, opacity and filter animate. With reduced motion everything is still and visible.
 
-These are the house rules this page was built to.
+## Works on every screen
 
-- No eyebrows, pill badges, emoji icons, or 01/02/03 numbering.
-- No gradients, resting shadows, glows or glass.
-- No cards, bento grids or fake dashboards.
-- No monospace outside code. No “→” on links.
-- No headline longer than two lines at any width.
+- Content is never hidden without JavaScript. Classes on `<html>` (`js`, `is-loading`, `is-ready`, `is-still`) gate every hidden-until-animated state.
+- Checked at 320, 360 and 393 wide (upright and on its side), 768, 1024, 1280×720, 1440 and 1920, with touch emulation on the phones: no sideways scrolling, and every control is at least 44px.
+- Heights use `svh` and `lvh` with `vh` fallbacks. Safe-area insets work with `viewport-fit=cover`.
+
+## Caching
+
+- `/` is prerendered at build time, so Vercel serves it from its CDN and refreshes it on each deploy.
+- JS (three.js included), CSS and fonts get content-hashed names under `/_next/static` and are served as `immutable` for a year. three.js loads after the page, in its own chunk.
+- three.js is bundled, not loaded from a public CDN. Browsers keep a separate cache per site, so a shared CDN copy would not be reused, and another origin costs another connection.
+- `llms.txt` gets a short browser cache and a longer CDN cache (see `next.config.ts`).
+
+## Rules that still hold
+
 - No claim without its source on the page. No invented clients, quotes or numbers.
+- No eyebrows, pill badges, emoji icons or decorative numbering. The services counter is the one exception, because it marks your place in a real sequence.
+- No glass and no resting shadows.
+- One accent colour.

@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
+import "lenis/dist/lenis.css";
 import { site } from "@/content";
 import "./globals.css";
 
-const sans = Schibsted_Grotesk({
+// One variable family does everything: the width axis (62 to 125) takes the
+// display type from condensed on phones to extended on wide screens.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-sans",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -33,16 +37,24 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f4f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#121316" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#000000",
+  colorScheme: "dark",
+  viewportFit: "cover",
 };
+
+/**
+ * Runs before the first paint. `js` lets CSS hide what scripts will animate
+ * in; `is-loading` shows the intro, once per session and never with reduced
+ * motion. The time-out lifts the intro even if the app's scripts never load.
+ */
+const boot = `(function(){var d=document.documentElement;d.classList.add("js");try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("intro-seen")){d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading")},4500)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={sans.variable}>
+    <html lang="en-IN" className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
       <body>{children}</body>
     </html>
   );

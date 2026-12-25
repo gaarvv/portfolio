@@ -27,9 +27,24 @@ export const site = {
 export const enquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(site.enquirySubject)}`;
 
 export const hero = {
-  lead: "I build AI products and B2B platforms, from the database to the checkout. I’m at my best where mistakes are expensive: payouts that must run once, answers that must cite a source.",
-  action: "Email me about a project",
+  intro: "Developer for AI products and B2B platforms.",
+  sub: "From the database to the checkout.",
+  aside: ["Freelance and contract work", "India, IST (UTC+5:30)"],
+  action: "Start a project",
+  secondary: "See what I build",
 };
+
+/** The big statement under the hero. It lights up word by word. */
+export const statement =
+  "I build AI products and B2B platforms end to end, and I’m at my best where mistakes are expensive: payouts that must run once, answers that must cite a source.";
+
+/** Headline numbers from the Dabhand work. `count` animates from zero; the text around it stays put. */
+export const metrics = [
+  { before: "₹", count: 3, after: " Cr+", label: "in escrow payouts processed on Erovians, a B2B marketplace" },
+  { before: "", count: 0, after: "", label: "duplicate payouts in a 200-attempt concurrency test" },
+  { before: "", count: 12, after: "×", label: "faster company listing: 293.6\u00a0ms down to 24.4\u00a0ms at the median" },
+  { before: "", count: 50, after: "", label: "employees on the payroll and QR attendance I built" },
+];
 
 /** A sentence with links in it: each part is plain text, or a link to proof further down the page. */
 export type Part = string | { text: string; href: string };
@@ -223,12 +238,6 @@ export const smallerBuilds = [
       "Paste code and get a review back: a score out of 10, each bug with its line, severity and fix, and the time and space complexity. It also explains code and converts it between languages.",
     stack: "FastAPI, Groq, React",
   },
-  {
-    name: "farm-todo",
-    repo: "https://github.com/gaarvv/farm-todo",
-    summary: "A to-do app in React, FastAPI and MongoDB, packaged with Docker Compose behind Nginx.",
-    stack: "React, FastAPI, MongoDB, Docker",
-  },
 ];
 
 export const about = {
@@ -259,8 +268,9 @@ export const about = {
 };
 
 export const contact = {
+  label: "Have a project in mind?",
   title: "Tell me what you’re building.",
   lead: "Email me what you need and when you need it. I take on freelance and contract projects, and I work from India on IST (UTC+5:30).",
   colophon:
-    "Every number on this page comes from my résumé or the projects’ own code. Set in Schibsted Grotesk.",
+    "Every number on this page comes from my résumé or the projects’ own code. Set in Archivo. The particles and the liquid are WebGL, written for this site. The menu and the typed reply are adapted from React Bits.",
 };

@@ -1,49 +1,62 @@
-import { about, site } from "@/content";
+import { about } from "@/content";
+import { Reveal } from "@/components/Reveal";
 
 export function About() {
-  const { education, earlier } = about;
+  const skillNames = about.skills.flatMap((group) => group.items.split(", "));
+
   return (
-    <section id="about" className="section" aria-labelledby="about-title">
-      <div className="wrap">
-        <h2 id="about-title" className="h2">
-          About
-        </h2>
-        <div className="about__body grid">
-          <div className="about__prose lead">
-            {about.paragraphs.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-          </div>
-          <dl className="about__facts">
-            <div className="about__fact">
-              <dt>Education</dt>
-              <dd>
-                {education.degree}, {education.school}, <span className="nowrap">{education.dates}</span>
-              </dd>
-            </div>
-            <div className="about__fact">
-              <dt>Before Dabhand</dt>
-              <dd>
-                {earlier.role} at {earlier.company}, <span className="nowrap">{earlier.dates}</span>.{" "}
-                {earlier.summary}
-              </dd>
-            </div>
-            <div className="about__fact">
-              <dt>Problem solving</dt>
-              <dd>
-                {about.practice} <a href={site.links.leetcode}>LeetCode profile</a>
-              </dd>
-            </div>
-          </dl>
+    <section id="about" className="about" data-stage="9" aria-labelledby="about-title">
+      <div className="about__grid">
+        <Reveal id="about-title" className="about__title" text="I like work with a clear right answer." />
+
+        <div className="about__text">
+          {about.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
+
+        <dl className="about__facts">
+          <div>
+            <dt>Education</dt>
+            <dd>
+              {about.education.degree}, {about.education.school}, {about.education.dates}
+            </dd>
+          </div>
+          <div>
+            <dt>Before Dabhand</dt>
+            <dd>
+              {about.earlier.role}, {about.earlier.company}, {about.earlier.dates}. {about.earlier.summary}
+            </dd>
+          </div>
+          <div>
+            <dt>Practice</dt>
+            <dd>{about.practice}</dd>
+          </div>
+        </dl>
+
         <dl className="about__skills">
-          {about.skills.map((skill) => (
-            <div key={skill.group} className="about__fact">
-              <dt>{skill.group}</dt>
-              <dd>{skill.items}</dd>
+          {about.skills.map((group) => (
+            <div key={group.group}>
+              <dt>{group.group}</dt>
+              <dd>{group.items}</dd>
             </div>
           ))}
         </dl>
+      </div>
+
+      {/* Decoration: the same skills as above, as a band that speeds up with the scroll. */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee__track" data-marquee>
+          {[0, 1].map((copy) => (
+            <span className="marquee__group" key={copy}>
+              {skillNames.map((name) => (
+                <span className="marquee__item" key={name}>
+                  {name}
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );
