@@ -1,51 +1,34 @@
-import { contact, enquiryHref, hero, site } from "@/content";
-import { LocalTime } from "@/components/LocalTime";
-import { Reveal } from "@/components/Reveal";
+import { contact, enquiryHref, site } from "@/content";
+import { CopyEmail } from "@/components/CopyEmail";
 
 export function Contact() {
+  const [user, domain] = site.email.split("@");
   return (
-    <footer id="contact" className="contact" data-stage="10" aria-labelledby="contact-title">
-      <div className="contact__main">
-        <p className="contact__label">{contact.label}</p>
-        <Reveal id="contact-title" className="contact__title" text={contact.title} />
-        <p className="contact__lead">{contact.lead}</p>
-        <div className="contact__actions">
-          <a className="button button--big" href={enquiryHref} data-magnetic>
-            <span className="button__label">{hero.action}</span>
-          </a>
-          <a className="link contact__email" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-        </div>
+    <footer id="contact" className="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" className="contact__title">
+        {contact.title}
+      </h2>
+      <p className="contact__lead">{contact.lead}</p>
+      <a className="contact__email" href={enquiryHref}>
+        {user}
+        <wbr />@{domain}
+      </a>
+      <div className="contact__actions">
+        <a className="button button--pink" href={enquiryHref}>
+          Email me
+        </a>
+        <CopyEmail />
       </div>
-
       <div className="contact__base">
         <ul className="contact__links">
-          <li>
-            <a className="link" href={site.links.github}>
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a className="link" href={site.links.linkedin}>
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a className="link" href={site.links.leetcode}>
-              LeetCode
-            </a>
-          </li>
+          {site.links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
         </ul>
         <p>
-          India, IST <LocalTime />
-        </p>
-        <p className="contact__colophon">{contact.colophon}</p>
-        <p>
-          © 2026 {site.name}.{" "}
-          <a className="link" href="#top">
-            Back to top
-          </a>
+          © 2026 {site.name}. {contact.colophon}
         </p>
       </div>
     </footer>

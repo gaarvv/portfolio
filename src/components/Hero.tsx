@@ -1,63 +1,263 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { enquiryHref, hero, site } from "@/content";
-import { LocalTime } from "@/components/LocalTime";
+import { createEngraving, type Engraving, type Point } from "@/lib/engraving";
+import { createPayout } from "@/lib/payout";
+
+const BATCH = 200;
+/** Requests in a batch come back at random moments within this many milliseconds. */
+const BATCH_SPREAD = 900;
+
+type Slot = "waiting" | "refused" | "paid";
+
+const plural = (n: number, word: string) => `${n.toLocaleString("en-IN")} ${word}${n === 1 ? "" : "s"}`;
+const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** One tick per request, in the order they were sent, with room for 200. The one that got paid stands tallest. */
+function Ticks({ slots }: { slots: Slot[] }) {
+  const path = (kind: Slot, top: number) =>
+    slots.reduce((d, slot, i) => (slot === kind ? `${d}M${i + 0.5} ${top}V10` : d), "");
+  let unused = "";
+  for (let i = slots.length; i < BATCH; i++) unused += `M${i + 0.5} 8.5V10`;
+  return (
+    <svg
+      className="ticks"
+      viewBox={`0 0 ${Math.max(BATCH, slots.length)} 10`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className="ticks__waiting" d={path("waiting", 8.5) + unused} />
+      <path className="ticks__refused" d={path("refused", 5)} />
+      <path className="ticks__paid" d={path("paid", 0)} />
+    </svg>
+  );
+}
 
 /**
- * Splitting the name into letters loses the font's kerning, so the pairs that
- * need it get it back by hand: Archivo ExtraBold at width 125, in ems,
- * measured in the browser. CSS scales it down for narrower widths.
- */
-const KERNING: Record<string, number> = { VA: -0.065, AV: -0.065, TA: -0.138, RV: -0.005 };
-
-/**
- * The name, set as wide as the screen. Its letters rise and the typeface
- * widens as the intro lifts (CSS, see .hero__char). The letters are split for
- * the animation only; assistive tech reads the name once, from the hidden copy.
+ * The first screen: who Garv is, and a payout you can try to pay twice. The ₹
+ * is drawn by the engraving (see lib/engraving). It turns into a 1 when the
+ * payout is claimed, and nothing you press after that can change it.
  */
 export function Hero() {
-  const words = site.name.toUpperCase().split(" ");
-  const offsets = words.map((_, w) => words.slice(0, w).join("").length);
-  const charStyle = (word: string, c: number, i: number) =>
-    ({ "--i": i, "--kern": c > 0 ? (KERNING[word[c - 1] + word[c]] ?? 0) : 0 }) as CSSProperties;
+  const section = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const engraving = useRef<Engraving | null>(null);
+  const batch = useRef(0);
+
+  const [payout, setPayout] = useState(createPayout);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  /** Where the latest press starts in `slots`, to tell “Paid” from “Already paid”. */
+  const [latest, setLatest] = useState(0);
+  /** True when WebGL isn’t available, so the symbol is shown as plain type. */
+  const [plain, setPlain] = useState(false);
+
+  const waiting = slots.filter((slot) => slot === "waiting").length;
+  const requests = slots.length - waiting;
+  const paid = slots.includes("paid");
+  const message = !paid ? "Due." : slots.indexOf("paid") >= latest ? "Paid." : "Already paid.";
+  const counts = `${plural(requests, "request")}, ${plural(paid ? 1 : 0, "payout")}.`;
+
+  useEffect(() => {
+    const nodes = [section.current, canvas.current, header.current, copy.current, art.current] as const;
+    if (!nodes.every(Boolean)) return;
+    const [stageEl, canvasEl, headerEl, copyEl, artEl] = nodes as unknown as [
+      HTMLElement,
+      HTMLCanvasElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+
+    const styles = getComputedStyle(stageEl);
+    const drawing = createEngraving(canvasEl, {
+      fieldInk: styles.getPropertyValue("--field").trim(),
+      faceInk: styles.getPropertyValue("--pink").trim(),
+      still: prefersStill(),
+      onLost: () => setPlain(true),
+    });
+    const measure = () => {
+      if (!drawing) return;
+      const stage = stageEl.getBoundingClientRect();
+      const text = copyEl.getBoundingClientRect();
+      const box = artEl.getBoundingClientRect();
+      const wide = box.left >= text.right - 1;
+      const far = 1e4;
+      // The ₹ is about 0.7 times as wide as it is tall.
+      const symbolHeight = Math.min(box.height * 0.9, box.width / 0.72);
+      drawing.setLayout({
+        width: stage.width,
+        height: stage.height,
+        symbol: {
+          x: box.left - stage.left + box.width / 2,
+          // A little low, because the relief pushes its lines upwards.
+          y: box.top - stage.top + box.height * 0.52,
+          height: symbolHeight,
+        },
+        clear: wide
+          ? { left: -far, top: -far, right: text.right - stage.left, bottom: far }
+          : { left: -far, top: text.top - stage.top, right: far, bottom: far },
+        taper: wide ? Math.min(420, stage.width * 0.24) : 36,
+        top: wide ? -100 : headerEl.getBoundingClientRect().bottom - stage.top,
+        // Finer lines on small symbols, but never so fine that they blur together.
+        pitch: Math.min(10, Math.max(5, symbolHeight / 112)),
+      });
+    };
+
+    engraving.current = drawing;
+    const resize = new ResizeObserver(measure);
+    if (drawing) {
+      resize.observe(stageEl);
+      resize.observe(copyEl);
+    }
+    // Reported from a callback, because the server can't know it.
+    const report = requestAnimationFrame(() => setPlain(!drawing));
+
+    return () => {
+      cancelAnimationFrame(report);
+      resize.disconnect();
+      drawing?.destroy();
+      engraving.current = null;
+    };
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(batch.current), []);
+
+  const toStage = (x: number, y: number): Point => {
+    const box = section.current?.getBoundingClientRect();
+    return { x: x - (box?.left ?? 0), y: y - (box?.top ?? 0) };
+  };
+  const centreOf = (event: MouseEvent<HTMLElement>): Point => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return toStage(box.left + box.width / 2, box.top + box.height / 2);
+  };
+
+  const send = (event: MouseEvent<HTMLElement>) => {
+    const from = centreOf(event);
+    const won = payout.claim();
+    setLatest(slots.length);
+    setSlots((all) => [...all, won ? "paid" : "refused"]);
+    if (won) engraving.current?.pay(from);
+    else engraving.current?.refuse(from);
+  };
+
+  const sendBatch = (event: MouseEvent<HTMLElement>) => {
+    if (waiting) return;
+    const from = centreOf(event);
+    const first = slots.length;
+    setLatest(first);
+    setSlots((all) => [...all, ...Array<Slot>(BATCH).fill("waiting")]);
+
+    // Every request takes its own time to arrive, so which one wins is luck.
+    const spread = prefersStill() ? 0 : BATCH_SPREAD;
+    const queue = Array.from({ length: BATCH }, (_, i) => ({ slot: first + i, order: Math.random() })).sort(
+      (a, b) => a.order - b.order,
+    );
+    const box = section.current?.getBoundingClientRect();
+    const scatter = (): Point => ({ x: Math.random() * (box?.width ?? 0), y: Math.random() * (box?.height ?? 0) });
+
+    const began = performance.now();
+    let rings = 0;
+    const arrive = () => {
+      const now = performance.now() - began;
+      const answers: [number, Slot][] = [];
+      while (queue.length && queue[0].order * spread <= now) {
+        const won = payout.claim();
+        if (won) engraving.current?.pay(from);
+        answers.push([queue.shift()!.slot, won ? "paid" : "refused"]);
+      }
+      // Eight rings stand in for the crowd. Two hundred would be noise.
+      if (rings < 8 && now > (rings * spread) / 8) {
+        engraving.current?.refuse(scatter(), 0.6);
+        rings++;
+      }
+      if (answers.length)
+        setSlots((all) => {
+          const next = all.slice();
+          for (const [slot, answer] of answers) next[slot] = answer;
+          return next;
+        });
+      batch.current = queue.length ? requestAnimationFrame(arrive) : 0;
+    };
+    arrive();
+  };
+
+  const startOver = (event: MouseEvent<HTMLElement>) => {
+    cancelAnimationFrame(batch.current);
+    if (paid) engraving.current?.reset(centreOf(event));
+    setPayout(createPayout());
+    setSlots([]);
+    setLatest(0);
+  };
+
+  const follow = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") engraving.current?.point(toStage(event.clientX, event.clientY));
+  };
 
   return (
-    <section id="top" className="hero" data-stage="0" data-hero aria-labelledby="hero-title">
-      <h1 id="hero-title" className="hero__name">
-        <span className="visually-hidden">{site.name}</span>
-        <span className="hero__lines" aria-hidden="true">
-          {words.map((word, w) => (
-            <span className="hero__word" key={word}>
-              {Array.from(word).map((char, c) => (
-                <span className="hero__char" key={c} style={charStyle(word, c, offsets[w] + c)}>
-                  {char}
-                </span>
-              ))}
-            </span>
-          ))}
-        </span>
-      </h1>
+    <section
+      ref={section}
+      id="top"
+      className="hero"
+      data-plain={plain || undefined}
+      onPointerMove={follow}
+      onPointerLeave={() => engraving.current?.point(null)}
+      aria-labelledby="hero-title"
+    >
+      <canvas ref={canvas} className="hero__field" aria-hidden="true" />
 
-      <div className="hero__top">
-        <p className="hero__intro">{hero.intro}</p>
-        <p className="hero__sub">{hero.sub}</p>
-        <div className="hero__actions">
-          <a className="button" href={enquiryHref} data-magnetic>
-            <span className="button__label">{hero.action}</span>
-          </a>
-          <a className="link" href="#services">
-            {hero.secondary}
-          </a>
-        </div>
+      <header ref={header} className="header">
+        <a className="header__name" href="#top">
+          {site.name}
+        </a>
+        <nav className="header__nav" aria-label="Sections">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+        </nav>
+        <a className="button button--small header__cta" href={enquiryHref}>
+          Email me
+        </a>
+      </header>
+
+      <div
+        ref={art}
+        className="hero__art"
+        aria-hidden="true"
+        onPointerDown={(event) => engraving.current?.refuse(toStage(event.clientX, event.clientY), 0.8)}
+      >
+        <span className="hero__symbol">{paid ? "1" : "₹"}</span>
       </div>
 
-      <div className="hero__meta">
-        <p>{hero.aside[0]}</p>
-        <p>
-          India, IST <LocalTime />
-        </p>
-        <a className="hero__cue" href="#statement">
-          Scroll
-        </a>
+      <div ref={copy} className="hero__copy">
+        <h1 id="hero-title">{hero.title}</h1>
+        <div className="demo">
+          <h2 className="demo__title">{hero.demo.title}</h2>
+          <div className="demo__controls">
+            <button type="button" className="button button--pink" onClick={send}>
+              {paid ? hero.demo.payAgain : hero.demo.pay}
+            </button>
+            <button type="button" className="button" onClick={sendBatch} aria-disabled={waiting > 0 || undefined}>
+              {hero.demo.batch}
+            </button>
+          </div>
+          <div className="demo__log">
+            <p className="demo__status" aria-hidden="true">
+              <strong>{message}</strong> {counts}
+            </p>
+            <button type="button" className="demo__reset" onClick={startOver} disabled={!slots.length}>
+              {hero.demo.reset}
+            </button>
+            <Ticks slots={slots} />
+            <p className="visually-hidden" role="status">
+              {slots.length && !waiting ? `${message} ${counts}` : ""}
+            </p>
+          </div>
+          <p className="demo__note">{hero.demo.note}</p>
+        </div>
       </div>
     </section>
   );

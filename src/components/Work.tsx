@@ -1,88 +1,116 @@
-import { dabhand, metrics } from "@/content";
-import { Reveal } from "@/components/Reveal";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import { codesage, erovians, offerava, papermind } from "@/content";
+import home from "@/assets/work/offerava-home.webp";
+import score from "@/assets/work/offerava-score.webp";
+import resume from "@/assets/work/offerava-resume.webp";
 
-/** Splits a result sentence around its highlighted words, if it has any. */
-function Result({ text, highlight }: { text: string; highlight?: string }) {
-  const at = highlight ? text.indexOf(highlight) : -1;
-  if (!highlight || at < 0) return <>{text}</>;
+/**
+ * Three pieces of work, each shown by the thing that proves it: Offerava by
+ * its screens, Erovians by its timings, PaperMind by what it says when it
+ * doesn't know.
+ */
+export function Work() {
   return (
-    <>
-      {text.slice(0, at)}
-      <mark className="mark">{highlight}</mark>
-      {text.slice(at + highlight.length)}
-    </>
+    <div id="work">
+      <Offerava />
+      <Erovians />
+      <PaperMind />
+    </div>
   );
 }
 
-/** The day job, as numbers first and then each fix: what was wrong, what changed, what it did. */
-export function Work() {
+function Offerava() {
   return (
-    <section id="work" className="work" data-stage="7" aria-labelledby="work-title">
-      <header className="work__head">
-        <p className="work__role">
-          {dabhand.role} at {dabhand.company}, {dabhand.dates}
-        </p>
-        <Reveal id="work-title" className="work__title" text="Exactly once, and fast." />
-        <p className="work__intro">{dabhand.intro}</p>
-      </header>
-
-      <ul className="metrics">
-        {metrics.map((m) => (
-          <li className="metric" key={m.label}>
-            <p className="metric__value tabular">
-              {m.before}
-              <span data-count={m.count}>{m.count}</span>
-              {m.after}
-            </p>
-            <p className="metric__label">{m.label}</p>
-          </li>
-        ))}
-      </ul>
-
-      {dabhand.groups.map((group) => (
-        <div className="fixes" key={group.product}>
-          <div className="fixes__head">
-            <h3 className="fixes__title">
-              {group.product}
-              <span className="fixes__kind">{group.kind}</span>
-            </h3>
-            <a className="link" href={group.url}>
-              {group.host}
-            </a>
-          </div>
-          <div className="fixes__columns" aria-hidden="true">
-            <span>Area</span>
-            <span>Problem</span>
-            <span>Change</span>
-            <span>Result</span>
-          </div>
-          <ul className="fixes__list">
-            {group.fixes.map((fix) => (
-              <li className="fix" key={fix.area}>
-                <h4 className="fix__area">{fix.area}</h4>
-                <dl className="fix__detail">
-                  <div>
-                    <dt>Problem</dt>
-                    <dd>{fix.problem}</dd>
-                  </div>
-                  <div>
-                    <dt>Change</dt>
-                    <dd>{fix.change}</dd>
-                  </div>
-                  <div>
-                    <dt>Result</dt>
-                    <dd>
-                      <Result text={fix.result} highlight={fix.highlight} />
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
+    <section className="project project--light" aria-labelledby="offerava">
+      <div className="project__head">
+        <h2 id="offerava" className="project__name">
+          {offerava.name}
+        </h2>
+        <div className="project__text">
+          <p className="project__status">{offerava.status}</p>
+          <p>{offerava.what}</p>
+          <p>{offerava.built}</p>
+          <p className="project__links">
+            <a href={offerava.url}>Open Offerava</a>
+            <a href={offerava.repo}>Code on GitHub</a>
+            <span className="project__stack">{offerava.stack}</span>
+          </p>
         </div>
-      ))}
+      </div>
+      <div className="screens">
+        <figure className="screens__home">
+          <Image src={home} alt={offerava.homeAlt} quality={90} placeholder="blur" sizes="(min-width: 48rem) 50vw, 92vw" />
+        </figure>
+        <figure>
+          <Image src={score} alt={offerava.score.alt} quality={90} placeholder="blur" sizes="(min-width: 48rem) 25vw, 46vw" />
+          <figcaption>{offerava.score.caption}</figcaption>
+        </figure>
+        <figure>
+          <Image src={resume} alt={offerava.resume.alt} quality={90} placeholder="blur" sizes="(min-width: 48rem) 25vw, 46vw" />
+          <figcaption>{offerava.resume.caption}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
 
-      <p className="work__also">{dabhand.also}</p>
+function Erovians() {
+  const { title, before, after, note } = erovians.chart;
+  return (
+    <section className="project project--dark" aria-labelledby="erovians">
+      <h2 id="erovians" className="project__name">
+        {erovians.name}
+      </h2>
+      <figure className="timing">
+        <figcaption className="timing__title">{title}</figcaption>
+        <dl>
+          {[before, after].map((row) => (
+            <div key={row.label} className="timing__row" style={{ "--share": row.ms / before.ms } as CSSProperties}>
+              <dt>{row.label}</dt>
+              <dd>{row.ms}&nbsp;ms</dd>
+              <span className="timing__bar" aria-hidden="true" />
+            </div>
+          ))}
+        </dl>
+        <p className="timing__note">{note}</p>
+      </figure>
+      <div className="project__text">
+        <p className="project__status">{erovians.status}</p>
+        <p>{erovians.what}</p>
+        {erovians.more.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <p className="project__links">
+          <a href={erovians.url}>Open Erovians</a>
+          <span className="project__stack">{erovians.stack}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function PaperMind() {
+  return (
+    <section className="project project--quote" aria-labelledby="papermind">
+      <blockquote className="refusal">
+        <p>“{papermind.refusal}”</p>
+      </blockquote>
+      <div className="project__text">
+        <h2 id="papermind" className="project__name project__name--small">
+          {papermind.name}
+        </h2>
+        <p className="project__status">{papermind.status}</p>
+        <p>{papermind.what}</p>
+        <p className="project__links">
+          {papermind.url ? <a href={papermind.url}>Open PaperMind</a> : null}
+          <a href={papermind.repo}>Code on GitHub</a>
+          <span className="project__stack">{papermind.stack}</span>
+        </p>
+        <p className="project__aside">
+          Also: <a href={codesage.repo}>{codesage.name}</a> {codesage.what}
+        </p>
+      </div>
     </section>
   );
 }

@@ -5,9 +5,9 @@ import type { NextConfig } from "next";
  *
  * - The page is prerendered at build time, so the CDN serves it from cache
  *   and drops that copy on the next deploy. Browsers revalidate it each visit.
- * - Everything under /_next/static (the JavaScript, including three.js and
- *   the shaders, the CSS, the self-hosted fonts and the imported images) has a
- *   content hash in its name, and Next.js serves it with
+ * - Everything under /_next/static (the JavaScript, the CSS, the self-hosted
+ *   fonts and the imported images) has a content hash in its name, and Next.js
+ *   serves it with
  *   `public, max-age=31536000, immutable`. That can't be overridden here, and
  *   doesn't need to be.
  * - Files in /public keep their names between deploys, so they get a short

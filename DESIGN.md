@@ -1,85 +1,72 @@
 # Design
 
-The page sells one thing: Garv builds AI products and B2B platforms, and every claim on it can be checked. In December 2026 Garv asked for a bold, immersive look in the spirit of Awwwards portfolios (3D, liquid motion, huge type), so the page now opens on a WebGL scene. The proof rules did not change.
+The page sells one thing: Garv builds AI products and B2B platforms, and every claim on it can be checked. In December 2026 Garv found the previous version (black, yellow, particles, 16 screens long) average-looking and too long. This version is about a third of the length and is built around one idea.
+
+## The idea
+
+Payouts that must run once. The page borrows from things that are printed so they can't be copied, like banknotes and cheques: fine engraved lines, two inks, one big symbol.
+
+The first screen lets you test the claim. A ₹ stands out of a field of engraved lines, above the words “Try to pay this twice”. Press **Pay** and a wave turns it into a 1. Press it again, or send 200 requests at once, and it stays 1. That is the only spectacle on the page. Everything after it is quiet.
 
 ## Palette
 
-Black ground, bone type, one signal yellow.
+| Token      | Value     | Use                                                       |
+| ---------- | --------- | --------------------------------------------------------- |
+| `--bottle` | `#04332a` | Dark ground, and the ink on light grounds                 |
+| `--mint`   | `#e3f4e9` | Light ground, and the ink on dark ones                    |
+| `--field`  | `#7fe3b4` | Engraved lines, the “before” bar, the ticks               |
+| `--pink`   | `#ff86ab` | The accent on dark: Pay, the paid tick, the “after” bar   |
+| `--blush`  | `#ffc9d8` | The accent as a ground (About)                            |
+| `--rose`   | `#b3124f` | The accent on light: focus rings and link underlines      |
 
-| Token         | Value                     | Use                                                        |
-| ------------- | ------------------------- | ---------------------------------------------------------- |
-| `--bg`        | `#000`                    | Page ground                                                |
-| `--bg-2`      | `#0d0d12`                 | Project cards, the menu panel                              |
-| `--bg-3`      | `#16161d`                 | Behind screenshots                                         |
-| `--text`      | `#f2f1ec`                 | Text                                                       |
-| `--muted`     | `#a3a3ad`                 | Secondary text                                             |
-| `--accent`    | `#ffe14d`                 | Main buttons, the highlighted result, the intro, the menu sweep |
-| `--on-accent` | `#0b0b0e`                 | Text on yellow                                             |
-| `--line`      | `rgb(255 255 255 / 0.14)` | Rules                                                      |
-
-The liquid adds ultramarine and bone inks, and only inside the WebGL scene. Don't bring a second accent into the HTML.
+Grounds alternate: bottle, mint, bottle, mint, blush, bottle. Where dark meets light, the dark breaks up into thinner and thinner lines (`--thinning` in `globals.css`), so the engraving carries on down the page.
 
 ## Type
 
-One family: Archivo through `next/font`, variable in weight (100–900) and width (62–125). Width is a design axis:
+- **Rozha One** (Indian Type Foundry) for anything big. Its thick stems and hairlines come from the same era as engraved currency. Don't use it below about 1.6rem: the hairlines vanish.
+- **Anek Latin** (Ek Type, Mumbai) for everything else.
 
-- The hero name is set wide on desktop (wdth 125) and condensed on upright phones (wdth 78), and it widens on load. It is fitted to its column with container units (`--fit` in `globals.css`), with kerning for VA, AV and TA added by hand (`KERNING` in `Hero.tsx`), because the letters are split for the animation.
-- Headings are uppercase, weight 800, at widths 112–125.
-- Body is 1.0625rem; intros use `--size-lead`.
-- Long single words (MARKETPLACES, PAPERMIND) are capped with `cqi` units, so they never push a column wider than the screen.
+Both are in `src/fonts`, cut down to the characters the page can use, so the build doesn't depend on Google Fonts. **If you add a character outside Latin-1** (say, Hindi text or an arrow other than →), rebuild the files from the full fonts first, or it will fall back to another typeface.
 
-Copy is left-aligned. Use curly quotes and a non-breaking space between a number and its unit (`\u00a0` in `src/content.ts`).
+Sentence case everywhere. No uppercase labels, no numbering, no pill badges.
 
-## The scene
+## The engraving
 
-One three.js renderer draws two things, in one canvas fixed behind the page:
+`src/lib/engraving.ts` is one WebGL fragment shader and no 3D library.
 
-- `src/lib/fluid.ts` is a GPU stable-fluids simulation (curl, vorticity, pressure, advection). Its dye is drawn as a glossy height field with a highlight.
-- `src/components/ParticleScene.tsx` draws 15,000 particles (6,500 on small screens). They re-form into a new shape for each section (`src/lib/shapes.ts`) and are carried by the fluid's velocity, so they swirl when the liquid moves.
+1. The symbol's outline (`src/lib/glyphs.ts`) is filled and blurred into a height map.
+2. Each pixel shifts its line by the height at that point, so lines climb over the symbol.
+3. The slope sets the line's thickness, and that shading is what makes it look solid.
 
-The pointer stirs the liquid, a tap splashes it, scrolling drags it, each new section sends a ripple through it, and the hero and contact keep a slow current going. The fluid sleeps 7 seconds after the last stir. The pixel ratio is capped at 1.5. With reduced motion the scene draws one still frame and skips the fluid.
+Lines thin out to nothing before they reach the text, wherever the layout puts it. `Hero.tsx` measures the text and the symbol's box and passes them in. The canvas draws only while something is moving, and never more than about 4 million pixels.
+
+To change the look: line spacing is `pitch` in `Hero.tsx`, relief height is the `0.075` in `heightAt`, and the direction of the light is `angle` in `draw`.
+
+## The demo is honest
+
+`src/lib/payout.ts` holds the rule: checking the state and changing it happen in one step. The 200 requests come back in random order and each one really calls `claim()`, so a different request wins each time. The note under it says it's a demo and that no money moves. Keep that.
 
 ## Layout
 
-The sections run in this order. Each one has a `data-stage` that the scene follows.
+1. Hero: who, and the demo. Side by side on wide screens and on phones held sideways, stacked otherwise.
+2. Offerava, shown by its screens.
+3. Erovians, shown by two response times drawn to scale.
+4. PaperMind, shown by what it says when it doesn't know.
+5. About: one sentence and six facts.
+6. Contact: one action, an email.
 
-1. Hero: the name at full width. On upright phones the shape sits above it.
-2. Statement: one sentence that lights up word by word as you scroll.
-3. Services: pinned, one service at a time, with a progress bar.
-4. Work: four metrics, then a problem, change and result table for each product.
-5. Projects: a horizontal pinned gallery of 3D-tilted cards on screens at least 64rem wide and 40rem tall; a stacked list everywhere else.
-6. About: prose, facts, skills, and a band of skill names that moves with the scroll.
-7. Contact.
+## Works everywhere
 
-## Motion
+- Reduced motion: no waves, no smooth scrolling, and the symbol simply changes.
+- No WebGL: the symbol is shown as plain type, and the demo still works.
+- No JavaScript: the demo is hidden, and the rest of the page is complete.
+- Every control is at least 44px tall, and every one has a visible focus ring.
 
-- Intro: once per session, yellow liquid fills the screen with a counter, then drains. It lasts 2.6 seconds at most and is skipped with reduced motion.
-- Hero: the letters rise and the name widens.
-- Headings rise out of a mask, statement words light up, and the counters count once.
-- Smooth scrolling comes from Lenis. In-page links are handled so they land on the right pinned card.
-- Cursor: a ring that stretches like a drop of liquid (fine pointers only).
-- Images ripple through an SVG displacement filter when they first appear and when hovered.
-- Small-screen menu: a yellow sweep, then the panel, then the links rising with a tilt. Adapted from React Bits' Staggered Menu, in CSS only.
-- PaperMind's refusal types itself out. Adapted from React Bits' TextType, without GSAP.
+## Preview image
 
-Only transform, opacity and filter animate. With reduced motion everything is still and visible.
-
-## Works on every screen
-
-- Content is never hidden without JavaScript. Classes on `<html>` (`js`, `is-loading`, `is-ready`, `is-still`) gate every hidden-until-animated state.
-- Checked at 320, 360 and 393 wide (upright and on its side), 768, 1024, 1280×720, 1440 and 1920, with touch emulation on the phones: no sideways scrolling, and every control is at least 44px.
-- Heights use `svh` and `lvh` with `vh` fallbacks. Safe-area insets work with `viewport-fit=cover`.
-
-## Caching
-
-- `/` is prerendered at build time, so Vercel serves it from its CDN and refreshes it on each deploy.
-- JS (three.js included), CSS and fonts get content-hashed names under `/_next/static` and are served as `immutable` for a year. three.js loads after the page, in its own chunk.
-- three.js is bundled, not loaded from a public CDN. Browsers keep a separate cache per site, so a shared CDN copy would not be reused, and another origin costs another connection.
-- `llms.txt` gets a short browser cache and a longer CDN cache (see `next.config.ts`).
+`src/app/opengraph-image.jpg` is a screenshot of the real hero at 1200 × 630 without the demo. It's kept under 300 KB because WhatsApp skips heavy previews. If the headline changes, take it again.
 
 ## Rules that still hold
 
-- No claim without its source on the page. No invented clients, quotes or numbers.
-- No eyebrows, pill badges, emoji icons or decorative numbering. The services counter is the one exception, because it marks your place in a real sequence.
-- No glass and no resting shadows.
-- One accent colour.
+- No claim without its source. No invented clients, quotes or numbers.
+- If a section is added, cut one. The page should stay around five screens on a laptop.
