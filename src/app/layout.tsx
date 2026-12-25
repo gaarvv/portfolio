@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content";
 import "./globals.css";
 
@@ -55,7 +56,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Before the first paint, so parts that need scripts can be hidden without them. */}
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js")` }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: cookieless page-view counts, served from this site. */}
+        <Analytics />
+      </body>
     </html>
   );
 }

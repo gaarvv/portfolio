@@ -10,4 +10,4 @@ All are licensed under the SIL Open Font License 1.1. The files in `src/fonts` a
 
 ## npm packages
 
-The site also bundles open-source packages. Their licence texts ship inside each package under `node_modules/`.
+The site also bundles open-source packages, including Vercel Web Analytics (`@vercel/analytics`, MIT). Their licence texts ship inside each package under `node_modules/`.
