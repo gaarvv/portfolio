@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { enquiryHref, hero, site } from "@/content";
-import { createEngraving, type Engraving, type Point } from "@/lib/engraving";
+import { createMetal, type Metal, type Point } from "@/lib/metal";
 import { ONE, RUPEE } from "@/lib/glyphs";
 import { createPayout } from "@/lib/payout";
 
@@ -36,7 +36,7 @@ function Ticks({ slots }: { slots: Slot[] }) {
   );
 }
 
-/** The symbol without its relief, for browsers that can't run the engraving. */
+/** The symbol without its relief, for browsers that can’t run WebGL. */
 function PlainSymbol({ glyph }: { glyph: typeof RUPEE }) {
   const [x0, y0, x1, y1] = glyph.bounds;
   return (
@@ -48,7 +48,7 @@ function PlainSymbol({ glyph }: { glyph: typeof RUPEE }) {
 
 /**
  * The first screen: who Garv is, and a payout you can try to pay twice. The ₹
- * is drawn by the engraving (see lib/engraving). It turns into a 1 when the
+ * stands out of liquid metal (see lib/metal). It turns into a 1 when the
  * payout is claimed, and nothing you press after that can change it.
  */
 export function Hero() {
@@ -57,7 +57,7 @@ export function Hero() {
   const header = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLDivElement>(null);
-  const engraving = useRef<Engraving | null>(null);
+  const metal = useRef<Metal | null>(null);
   const batch = useRef(0);
 
   const [payout, setPayout] = useState(createPayout);
@@ -86,13 +86,17 @@ export function Hero() {
 
     const styles = getComputedStyle(stageEl);
     const ink = (token: string) => styles.getPropertyValue(token).trim();
-    const drawing = createEngraving(canvasEl, {
+    const drawing = createMetal(canvasEl, {
       inks: {
+        ground: ink("--black"),
         lineNear: ink("--line"),
         lineFar: ink("--line-far"),
         foil: [ink("--foil-1"), ink("--foil-2"), ink("--foil-3")],
       },
       still: prefersStill(),
+      exposure: 1,
+      symbol: true,
+      lines: 1,
       onLost: () => setPlain(true),
     });
     const measure = () => {
@@ -113,9 +117,11 @@ export function Hero() {
           y: box.top - stage.top + box.height * 0.52,
           height: symbolHeight,
         },
-        clear: wide
-          ? { left: -far, top: -far, right: text.right - stage.left, bottom: far }
-          : { left: -far, top: text.top - stage.top, right: far, bottom: far },
+        calm: [
+          wide
+            ? { left: -far, top: -far, right: text.right - stage.left, bottom: far }
+            : { left: -far, top: text.top - stage.top, right: far, bottom: far },
+        ],
         taper: wide ? Math.min(420, stage.width * 0.24) : 36,
         top: wide ? -100 : headerEl.getBoundingClientRect().bottom - stage.top,
         // Finer lines on small symbols, but never so fine that they blur together.
@@ -123,7 +129,7 @@ export function Hero() {
       });
     };
 
-    engraving.current = drawing;
+    metal.current = drawing;
     const resize = new ResizeObserver(measure);
     if (drawing) {
       resize.observe(stageEl);
@@ -136,7 +142,7 @@ export function Hero() {
       cancelAnimationFrame(report);
       resize.disconnect();
       drawing?.destroy();
-      engraving.current = null;
+      metal.current = null;
     };
   }, []);
 
@@ -156,8 +162,8 @@ export function Hero() {
     const won = payout.claim();
     setLatest(slots.length);
     setSlots((all) => [...all, won ? "paid" : "refused"]);
-    if (won) engraving.current?.pay(from);
-    else engraving.current?.refuse(from);
+    if (won) metal.current?.pay(from);
+    else metal.current?.refuse(from);
   };
 
   const sendBatch = (event: MouseEvent<HTMLElement>) => {
@@ -182,12 +188,12 @@ export function Hero() {
       const answers: [number, Slot][] = [];
       while (queue.length && queue[0].order * spread <= now) {
         const won = payout.claim();
-        if (won) engraving.current?.pay(from);
+        if (won) metal.current?.pay(from);
         answers.push([queue.shift()!.slot, won ? "paid" : "refused"]);
       }
       // Eight rings stand in for the crowd. Two hundred would be noise.
       if (rings < 8 && now > (rings * spread) / 8) {
-        engraving.current?.refuse(scatter(), 0.6);
+        metal.current?.refuse(scatter(), 0.6);
         rings++;
       }
       if (answers.length)
@@ -203,7 +209,7 @@ export function Hero() {
 
   const startOver = (event: MouseEvent<HTMLElement>) => {
     cancelAnimationFrame(batch.current);
-    if (paid) engraving.current?.reset(centreOf(event));
+    if (paid) metal.current?.reset(centreOf(event));
     setPayout(createPayout());
     setSlots([]);
     setLatest(0);
@@ -212,13 +218,13 @@ export function Hero() {
   // Touch screens have no pointer to tilt the light with, so scrolling does it.
   useEffect(() => {
     if (!window.matchMedia("(pointer: coarse)").matches) return;
-    const onScroll = () => engraving.current?.tilt(window.scrollY / window.innerHeight);
+    const onScroll = () => metal.current?.tilt(window.scrollY / window.innerHeight);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const follow = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse") engraving.current?.point(toStage(event.clientX, event.clientY));
+    if (event.pointerType === "mouse") metal.current?.point(toStage(event.clientX, event.clientY));
   };
 
   return (
@@ -228,7 +234,7 @@ export function Hero() {
       className="hero"
       data-plain={plain || undefined}
       onPointerMove={follow}
-      onPointerLeave={() => engraving.current?.point(null)}
+      onPointerLeave={() => metal.current?.point(null)}
       aria-labelledby="hero-title"
     >
       <canvas ref={canvas} className="hero__field" aria-hidden="true" />
@@ -250,7 +256,7 @@ export function Hero() {
         ref={art}
         className="hero__art"
         aria-hidden="true"
-        onPointerDown={(event) => engraving.current?.refuse(toStage(event.clientX, event.clientY), 0.8)}
+        onPointerDown={(event) => metal.current?.refuse(toStage(event.clientX, event.clientY), 0.8)}
       >
         <PlainSymbol glyph={paid ? ONE : RUPEE} />
       </div>

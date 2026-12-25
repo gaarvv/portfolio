@@ -32,7 +32,7 @@ export const hero = {
     payAgain: "Pay again",
     batch: "Send 200 at once",
     reset: "Reset",
-    note: "It’s a demo, so no money moves. The same rule guards escrow payouts on Erovians, a B2B marketplace: more than ₹3\u00a0crore, with 0 duplicates in a 200-attempt concurrency test.",
+    note: "It’s a demo, so no money moves. The same rule guards escrow payouts on a B2B marketplace I work on: more than ₹3\u00a0crore, with 0 duplicates in a 200-attempt concurrency test.",
   },
 };
 
@@ -57,11 +57,11 @@ export const offerava = {
   stack: "Python, FastAPI, PostgreSQL",
 };
 
-export const erovians = {
-  name: "Erovians",
-  status: "My job at Dabhand Solutions",
-  url: "https://erovians.com",
-  what: "A B2B marketplace and its social platform. I work on the backend, mostly on things that must happen exactly once, and fast.",
+/** Garv's day job. At his request the product isn't named, but the figures are his. */
+export const marketplace = {
+  name: "B2B marketplace",
+  status: "My job as a Software Engineer at Dabhand Solutions",
+  what: "I build the backend of a B2B marketplace, mostly the parts that must happen exactly once, and fast.",
   chart: {
     title: "Company listing, median response time",
     before: { label: "Before", ms: 293.6 },
@@ -93,7 +93,7 @@ export const codesage = {
 };
 
 export const about = {
-  title: "I’m a backend engineer in India, and I take on freelance and contract projects.",
+  title: "I’m a software engineer in India, and I take on freelance and contract projects.",
   facts: [
     {
       term: "Hire me for",
@@ -101,7 +101,7 @@ export const about = {
         "AI features that answer from your own data, marketplaces with escrow and payouts, speeding up slow backends, and internal tools",
     },
     { term: "I work in", detail: "Java, Spring Boot, Python, FastAPI, PostgreSQL, MySQL, Redis and Docker" },
-    { term: "Now", detail: "Software engineer at Dabhand Solutions, since July 2026" },
+    { term: "Now", detail: "Software Engineer at Dabhand Solutions, since July 2026" },
     { term: "Before", detail: "Marketing automation developer intern at Growth Natives, January to May 2026" },
     { term: "Degree", detail: "B.E. in Computer Science and Engineering, Chandigarh University, 2022 to 2026" },
     { term: "Practice", detail: "450+ problems solved on LeetCode and Codeforces" },

@@ -1,20 +1,21 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { codesage, erovians, offerava, papermind } from "@/content";
+import { MetalWindow } from "@/components/MetalWindow";
+import { codesage, marketplace, offerava, papermind } from "@/content";
 import home from "@/assets/work/offerava-home.webp";
 import score from "@/assets/work/offerava-score.webp";
 import resume from "@/assets/work/offerava-resume.webp";
 
 /**
  * Three pieces of work, each shown by the thing that proves it: Offerava by
- * its screens, Erovians by its timings, PaperMind by what it says when it
- * doesn't know.
+ * its screens, the marketplace by its timings, PaperMind by what it says when
+ * it doesn't know.
  */
 export function Work() {
   return (
     <div id="work">
       <Offerava />
-      <Erovians />
+      <Marketplace />
       <PaperMind />
     </div>
   );
@@ -55,14 +56,15 @@ function Offerava() {
   );
 }
 
-function Erovians() {
-  const { title, before, after, note } = erovians.chart;
+function Marketplace() {
+  const { title, before, after, note } = marketplace.chart;
   return (
-    <section className="project project--dark" aria-labelledby="erovians">
-      <h2 id="erovians" className="project__name">
-        {erovians.name}
+    <section className="project project--dark" aria-labelledby="marketplace">
+      <MetalWindow exposure={0.85} />
+      <h2 id="marketplace" className="project__name">
+        {marketplace.name}
       </h2>
-      <figure className="timing">
+      <figure className="timing" data-calm>
         <figcaption className="timing__title">{title}</figcaption>
         <dl>
           {[before, after].map((row) => (
@@ -75,15 +77,14 @@ function Erovians() {
         </dl>
         <p className="timing__note">{note}</p>
       </figure>
-      <div className="project__text">
-        <p className="project__status">{erovians.status}</p>
-        <p>{erovians.what}</p>
-        {erovians.more.map((line) => (
+      <div className="project__text" data-calm>
+        <p className="project__status">{marketplace.status}</p>
+        <p>{marketplace.what}</p>
+        {marketplace.more.map((line) => (
           <p key={line}>{line}</p>
         ))}
         <p className="project__links">
-          <a href={erovians.url}>Open Erovians</a>
-          <span className="project__stack">{erovians.stack}</span>
+          <span className="project__stack">{marketplace.stack}</span>
         </p>
       </div>
     </section>

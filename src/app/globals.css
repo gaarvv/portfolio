@@ -9,7 +9,7 @@
   --strong: #0a0a0b; /* links inside running text, the same way */
   --hair: rgb(10 10 11 / 0.22); /* hairlines, the same way */
 
-  /* The engraving: lines beside the symbol, lines at the edges, and the foil. */
+  /* The liquid metal: lines beside the symbol, lines at the edges, and the metal itself. */
   --line: #85868c;
   --line-far: #232427;
   --foil-1: #4e4f55;
@@ -533,7 +533,7 @@ html:not(.js) .demo {
   }
 }
 
-/* Erovians: two response times, drawn to scale. */
+/* The marketplace: two response times, drawn to scale. */
 
 .timing {
   order: 1;
@@ -725,6 +725,32 @@ html:not(.js) .demo {
 .contact__links a {
   display: inline-block;
   padding-block: 0.625rem;
+}
+
+/* ------------------------------------------------------------ Liquid metal */
+
+/* Behind the marketplace and the contact section. Hidden until it has drawn,
+   so without WebGL the section is plain black. */
+.metal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.metal[data-ready] {
+  visibility: visible;
+}
+
+.project--dark,
+.contact {
+  position: relative;
+}
+
+.project--dark > :not(.metal),
+.contact > :not(.metal) {
+  position: relative;
 }
 
 /* ----------------------------------------------------------- Reduced motion */
