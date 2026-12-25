@@ -3,14 +3,11 @@ import localFont from "next/font/local";
 import { site } from "@/content";
 import "./globals.css";
 
-/**
- * Both typefaces come from Indian foundries and are trimmed to the characters
- * the page can use. Rozha One is the fat, high-contrast face for anything big.
- */
-const rozha = localFont({
-  src: "../fonts/rozha-one.woff2",
+/** Prata is for headings, Anek Latin for everything else. Both are trimmed to the characters the page can use. */
+const prata = localFont({
+  src: "../fonts/prata.woff2",
   weight: "400",
-  variable: "--font-rozha",
+  variable: "--font-prata",
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
@@ -46,14 +43,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04332a",
+  themeColor: "#0a0a0b",
   colorScheme: "light",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${rozha.variable} ${anek.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${prata.variable} ${anek.variable}`} suppressHydrationWarning>
       <head>
         {/* Before the first paint, so parts that need scripts can be hidden without them. */}
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add("js")` }} />

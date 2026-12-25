@@ -33,6 +33,14 @@ export type EngravingLayout = {
   pitch: number;
 };
 
+/** Colours as #rrggbb or #rgb. */
+export type EngravingInks = {
+  lineNear: string;
+  lineFar: string;
+  /** The symbol's metal: shadow, body, highlight. */
+  foil: [string, string, string];
+};
+
 export type Engraving = {
   setLayout: (layout: EngravingLayout) => void;
   /** A request that got through: its ring crosses the symbol and turns ₹ into 1. */
@@ -43,6 +51,8 @@ export type Engraving = {
   reset: (from: Point) => void;
   /** Lifts the lines around the pointer, or lets go of them with null. */
   point: (at: Point | null) => void;
+  /** Tilts the light without a pointer. 0 is upright, 1 is a full screen of scrolling. */
+  tilt: (amount: number) => void;
   destroy: () => void;
 };
 
@@ -81,8 +91,10 @@ uniform float taper;
 uniform float topEdge;
 uniform float rise;
 uniform vec2 light;
-uniform vec3 fieldInk;
-uniform vec3 faceInk;
+uniform float tilt;
+uniform vec3 lineNear;       // lines close to the symbol
+uniform vec3 lineFar;        // lines at the edges
+uniform vec3 foil[3];        // the symbol's metal: shadow, body, highlight
 
 vec2 reliefAt(vec2 p) {
   vec4 t = texture(relief, (p - symbol.xy) / symbol.z + 0.5);
@@ -113,6 +125,14 @@ float line(float at, float w) {
   return (1.0 - smoothstep(w - soft, w + soft, d)) * smoothstep(0.0, 0.03, w);
 }
 
+// Metal reflects its surroundings in bands. These slide across the symbol as
+// the light tilts, which is what tells the eye it's foil and not flat ink.
+vec3 foilAt(vec2 at, vec2 slope) {
+  float band = 0.5 + 0.5 * cos(6.2832 * (at.x * 0.5 + at.y * 0.8 + dot(slope, vec2(0.22, -0.18)) + tilt * 0.8 + 0.06));
+  band = band * band * (3.0 - 2.0 * band);
+  return band < 0.5 ? mix(foil[0], foil[1], band * 2.0) : mix(foil[1], foil[2], band * 2.0 - 1.0);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * density - gl_FragCoord.y) / density;
 
@@ -126,14 +146,16 @@ void main() {
   float away = length(max(q, 0.0)) * (1.0 + 0.12 * sin(p.y / 70.0 + p.x / 160.0));
   float strength = smoothstep(0.0, taper, away) * smoothstep(topEdge - 40.0, topEdge + 50.0, p.y);
 
-  float weight = clamp(0.115 + face * 0.13 - shade * 0.42, 0.035, 0.43) * strength;
+  // Past 0.5 neighbouring lines touch, so the brightest edges close up into solid metal.
+  float weight = clamp(0.115 + face * 0.13 - shade * 0.62, 0.035, 0.6) * strength;
   float ink = line((p.y + h) / pitch, weight);
 
-  // A second set of lines across the first, in the deepest shade only.
-  float hatch = clamp((-shade - 0.16) * 0.75, 0.0, 0.3) * strength;
-  ink = max(ink, line((p.x * 0.82 + p.y * 0.57 + h * 0.6) / (pitch * 0.95), hatch));
-
-  color = vec4(mix(fieldInk, faceInk, face) * ink, ink);
+  // The field is lit around the symbol and falls away into the dark. The
+  // symbol's lit edges catch the same light as its face.
+  vec2 v = (p - symbol.xy) / symbol.z;
+  vec3 field = mix(lineFar, lineNear, exp(-dot(v, v) * 2.6));
+  field = mix(field, foil[2], clamp(-shade * 1.1 - 0.12, 0.0, 0.9) * smoothstep(0.62, 0.4, length(v)));
+  color = vec4(mix(field, foilAt(v, slope), face) * ink, ink);
 }`;
 
 /** Three box blurs in a row are close enough to a Gaussian, and fast. */
@@ -175,12 +197,16 @@ function reliefOf(glyph: Glyph): { mask: Float32Array; height: Float32Array } | 
   return { mask: blur(alpha, 2), height: blur(alpha, 7) };
 }
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+/** Reads #rrggbb and #rgb, because the build shortens #ffffff to #fff. */
+const rgb = (hex: string) => {
+  const digits = hex.length === 4 ? hex.slice(1).replace(/./g, "$&$&") : hex.slice(1);
+  return [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16) / 255);
+};
 const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
 
 export function createEngraving(
   canvas: HTMLCanvasElement,
-  options: { fieldInk: string; faceInk: string; still: boolean; onLost: () => void },
+  options: { inks: EngravingInks; still: boolean; onLost: () => void },
 ): Engraving | null {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" });
   const due = reliefOf(RUPEE);
@@ -239,9 +265,11 @@ export function createEngraving(
     topEdge: at("topEdge"),
     rise: at("rise"),
     light: at("light"),
+    tilt: at("tilt"),
   };
-  gl.uniform3fv(at("fieldInk"), rgb(options.fieldInk));
-  gl.uniform3fv(at("faceInk"), rgb(options.faceInk));
+  gl.uniform3fv(at("lineNear"), rgb(options.inks.lineNear));
+  gl.uniform3fv(at("lineFar"), rgb(options.inks.lineFar));
+  gl.uniform3fv(at("foil"), options.inks.foil.flatMap(rgb));
 
   let layout: EngravingLayout | null = null;
   let frame = 0;
@@ -252,6 +280,7 @@ export function createEngraving(
   let front: Front | null = null;
   let rings: Ring[] = [];
   let target: Point | null = null;
+  let lean = 0;
   const pointer = { x: 0, y: 0, height: 0, tilt: 0 };
 
   /** Draws one frame and says whether another is needed. */
@@ -274,7 +303,7 @@ export function createEngraving(
       pointer.y += (target.y - pointer.y) * ease;
     }
     const lift = target ? 20 : 0;
-    const tilt = target ? target.x / width - 0.5 : 0;
+    const tilt = target ? target.x / width - 0.5 : lean;
     pointer.height += (lift - pointer.height) * ease;
     pointer.tilt += (tilt - pointer.tilt) * ease;
     if (
@@ -324,6 +353,8 @@ export function createEngraving(
     gl.uniform1f(u.topEdge, layout.top);
     gl.uniform1f(u.rise, rise);
     gl.uniform2f(u.light, Math.cos(angle), Math.sin(angle));
+    // The light also sweeps across once, while the symbol stands up.
+    gl.uniform1f(u.tilt, pointer.tilt - (1 - rise) * 0.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return moving;
   };
@@ -386,6 +417,11 @@ export function createEngraving(
     point(next) {
       if (options.still) return;
       target = next;
+      wake();
+    },
+    tilt(amount) {
+      if (options.still) return;
+      lean = Math.min(1, Math.max(0, amount)) * 0.8;
       wake();
     },
     destroy() {

@@ -22,7 +22,7 @@ export function Work() {
 
 function Offerava() {
   return (
-    <section className="project project--light" aria-labelledby="offerava">
+    <section className="project" aria-labelledby="offerava">
       <div className="project__head">
         <h2 id="offerava" className="project__name">
           {offerava.name}

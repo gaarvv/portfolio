@@ -14,7 +14,7 @@ export function Contact() {
         <wbr />@{domain}
       </a>
       <div className="contact__actions">
-        <a className="button button--pink" href={enquiryHref}>
+        <a className="button button--solid" href={enquiryHref}>
           Email me
         </a>
         <CopyEmail />

@@ -1,26 +1,34 @@
 /* ------------------------------------------------------------------ Tokens */
 
 :root {
-  --bottle: #04332a; /* dark ground, and the ink on light grounds */
-  --mint: #e3f4e9; /* light ground, and the ink on dark ones */
-  --field: #7fe3b4; /* engraved lines */
-  --pink: #ff86ab; /* the one accent, on dark */
-  --blush: #ffc9d8; /* the same accent as a ground */
-  --rose: #b3124f; /* the same accent as text on light */
+  /* No colour but light: black, pearl, and the greys between them. */
+  --black: #0a0a0b; /* dark ground, and the ink on light grounds */
+  --pearl: #f4f3f1; /* light ground, and the ink on dark ones */
+  --stone: #e5e3df; /* About's ground */
+  --quiet: #59585a; /* running text on light; the dark sections swap in their own */
+  --strong: #0a0a0b; /* links inside running text, the same way */
+  --hair: rgb(10 10 11 / 0.22); /* hairlines, the same way */
 
-  --display: var(--font-rozha), Georgia, serif;
+  /* The engraving: lines beside the symbol, lines at the edges, and the foil. */
+  --line: #85868c;
+  --line-far: #232427;
+  --foil-1: #4e4f55;
+  --foil-2: #c6c8ce;
+  --foil-3: #ffffff;
+
+  --display: var(--font-prata), Georgia, serif;
   --text: var(--font-anek), system-ui, sans-serif;
 
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
-  --space: clamp(3rem, 5.4vw, 6.5rem);
+  --space: clamp(3.75rem, 7.4vw, 8.5rem);
+}
 
-  /* Where dark meets light, the dark breaks up into thinner and thinner lines. */
-  --edge: 4rem;
-  --thinning:
-    var(--bottle) 0 8px, transparent 8px 9px, var(--bottle) 9px 16px, transparent 16px 18px, var(--bottle) 18px 24px,
-    transparent 24px 27px, var(--bottle) 27px 32px, transparent 32px 36px, var(--bottle) 36px 40px, transparent 40px 45px,
-    var(--bottle) 45px 48px, transparent 48px 54px, var(--bottle) 54px 56px, transparent 56px 63px, var(--bottle) 63px 64px,
-    transparent 64px;
+.hero,
+.project--dark,
+.contact {
+  --quiet: #a4a4a9;
+  --strong: #f4f3f1;
+  --hair: rgb(244 243 241 / 0.24);
 }
 
 /* -------------------------------------------------------------------- Base */
@@ -39,8 +47,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--mint);
-  color: var(--bottle);
+  background: var(--pearl);
+  color: var(--black);
   font: 400 1.125rem/1.5 var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -76,8 +84,8 @@ li {
 
 a {
   color: inherit;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 img {
@@ -87,13 +95,13 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--rose);
-  outline-offset: 3px;
+  outline: 2px solid var(--black);
+  outline-offset: 4px;
 }
 
 ::selection {
-  background: var(--pink);
-  color: var(--bottle);
+  background: #c6c8ce;
+  color: var(--black);
 }
 
 .visually-hidden {
@@ -112,9 +120,9 @@ img {
   top: 0;
   left: 0;
   padding: 0.75rem 1.25rem;
-  background: var(--pink);
-  color: var(--bottle);
-  font-weight: 600;
+  background: var(--pearl);
+  color: var(--black);
+  font-weight: 500;
   transform: translateY(-110%);
 }
 
@@ -130,11 +138,11 @@ img {
   justify-content: center;
   min-height: 3.125rem;
   padding: 0.5rem 1.5rem;
-  border: 2px solid currentColor;
+  border: 1px solid currentColor;
   border-radius: 0;
   background: transparent;
   color: inherit;
-  font: 600 1.0625rem/1.2 var(--text);
+  font: 500 1.0625rem/1.2 var(--text);
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -145,17 +153,17 @@ img {
 }
 
 .button:active {
-  transform: translateY(2px);
+  transform: translateY(1px);
 }
 
-.demo__controls .button--pink {
+.demo__controls .button--solid {
   min-width: 8.25rem;
 }
 
-.button--pink {
-  border-color: var(--pink);
-  background: var(--pink);
-  color: var(--bottle);
+.button--solid {
+  border-color: var(--pearl);
+  background: var(--pearl);
+  color: var(--black);
 }
 
 .button--small {
@@ -166,9 +174,14 @@ img {
 
 @media (hover: hover) {
   .button:hover {
-    border-color: var(--mint);
-    background: var(--mint);
-    color: var(--bottle);
+    border-color: var(--pearl);
+    background: var(--pearl);
+    color: var(--black);
+  }
+
+  .button--solid:hover {
+    background: var(--black);
+    color: var(--pearl);
   }
 }
 
@@ -181,14 +194,14 @@ img {
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--bottle);
-  color: var(--mint);
+  background: var(--black);
+  color: var(--pearl);
 }
 
 .hero :focus-visible,
 .project--dark :focus-visible,
 .contact :focus-visible {
-  outline-color: var(--pink);
+  outline-color: var(--pearl);
 }
 
 .hero__field {
@@ -212,7 +225,7 @@ img {
 }
 
 .header__name {
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -232,17 +245,16 @@ img {
 
 .header__cta {
   margin-left: auto;
-  background: var(--bottle);
+  background: var(--black);
 }
 
-/* The symbol as plain type: without scripts, or where WebGL can't run. */
+/* The symbol without its relief: without scripts, or where WebGL can't run. */
 .hero__symbol {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--pink);
-  font: 400 24rem/1 var(--display);
+  inset: 8% 0;
+  width: 100%;
+  height: 84%;
+  fill: var(--foil-2);
 }
 
 .js .hero__symbol {
@@ -260,8 +272,8 @@ img {
 }
 
 .hero h1 {
-  font: 400 clamp(2.375rem, 10.4vw, 4rem) / 0.98 var(--display);
-  letter-spacing: -0.012em;
+  font: 400 clamp(2rem, 8.9vw, 3.5rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
 }
 
 .demo {
@@ -270,7 +282,7 @@ img {
 }
 
 .demo__title {
-  font: 400 1.625rem/1.1 var(--display);
+  font: 400 1.375rem/1.2 var(--display);
 }
 
 .demo__controls {
@@ -292,13 +304,14 @@ html:not(.js) .demo {
 }
 
 .demo__status {
+  color: var(--quiet);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .demo__status strong {
-  color: var(--pink);
-  font-weight: 600;
+  color: var(--pearl);
+  font-weight: 500;
 }
 
 .demo__reset {
@@ -312,8 +325,8 @@ html:not(.js) .demo {
   font-size: 1rem;
   text-align: right;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
   cursor: pointer;
 }
 
@@ -326,7 +339,7 @@ html:not(.js) .demo {
   display: block;
   width: 100%;
   height: 1.75rem;
-  border-bottom: 1px solid var(--field);
+  border-bottom: 1px solid var(--hair);
 }
 
 .ticks .ticks__waiting {
@@ -335,18 +348,19 @@ html:not(.js) .demo {
 
 .ticks path {
   fill: none;
-  stroke: var(--field);
+  stroke: var(--line);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
 .ticks .ticks__paid {
-  stroke: var(--pink);
-  stroke-width: 4px;
+  stroke: var(--foil-3);
+  stroke-width: 3px;
 }
 
 .demo__note {
   max-width: 34rem;
+  color: var(--quiet);
   font-size: 1rem;
   line-height: 1.45;
 }
@@ -375,10 +389,6 @@ html:not(.js) .demo {
     margin: 0 var(--gutter) 3.5rem 0;
   }
 
-  .hero__symbol {
-    font-size: min(110vh, 80vw);
-  }
-
   .hero__copy {
     grid-column: 1;
     grid-row: 2;
@@ -388,7 +398,7 @@ html:not(.js) .demo {
   }
 
   .hero h1 {
-    font-size: clamp(2.25rem, 4.85vw, 6.25rem);
+    font-size: clamp(2rem, 4.2vw, 5.5rem);
   }
 
   .demo {
@@ -396,7 +406,7 @@ html:not(.js) .demo {
   }
 
   .demo__title {
-    font-size: 1.875rem;
+    font-size: 1.5rem;
   }
 
   .demo__status,
@@ -407,7 +417,7 @@ html:not(.js) .demo {
 
 @media (hover: hover) {
   .header__nav a:hover {
-    text-decoration-color: var(--pink);
+    text-decoration-color: currentColor;
   }
 }
 
@@ -422,15 +432,8 @@ html:not(.js) .demo {
 .project--dark {
   display: grid;
   gap: 1.25rem;
-  background: var(--bottle);
-  color: var(--mint);
-}
-
-.project--light {
-  padding-block: calc(var(--space) + var(--edge));
-  background:
-    linear-gradient(to bottom, var(--thinning)) top / 100% var(--edge) no-repeat,
-    linear-gradient(to top, var(--thinning)) bottom / 100% var(--edge) no-repeat;
+  background: var(--black);
+  color: var(--pearl);
 }
 
 .project__head {
@@ -439,14 +442,14 @@ html:not(.js) .demo {
 }
 
 .project__name {
-  font: 400 clamp(3.75rem, 11vw, 11rem) / 0.86 var(--display);
-  letter-spacing: -0.025em;
+  font: 400 clamp(3.125rem, 8.4vw, 8.75rem) / 1 var(--display);
+  letter-spacing: -0.035em;
 }
 
 .project__name--small {
-  font-size: clamp(2.5rem, 4vw, 4rem);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.125rem, 3.2vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .project__text {
@@ -456,9 +459,14 @@ html:not(.js) .demo {
   max-width: 34rem;
 }
 
-.project__status {
+.project__text > p {
+  color: var(--quiet);
+}
+
+.project__text > .project__status {
+  color: inherit;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
 }
 
@@ -470,21 +478,15 @@ html:not(.js) .demo {
 
 .project__links a {
   padding-block: 0.625rem;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+:is(.project__links, .project__aside) a {
+  color: var(--strong);
 }
 
 .project__stack {
   padding-block: 0.625rem;
-}
-
-@media (hover: hover) {
-  :is(.project__links, .project__aside, .contact__links, .about__facts) a:hover {
-    text-decoration-color: var(--rose);
-  }
-
-  :is(.project--dark, .contact) a:not(.button):hover {
-    text-decoration-color: var(--pink);
-  }
 }
 
 /* Offerava: the product itself. The three pictures share one height. */
@@ -502,6 +504,7 @@ html:not(.js) .demo {
 
 .screens figcaption {
   margin-top: 0.625rem;
+  color: var(--quiet);
   font-size: 1rem;
   line-height: 1.35;
 }
@@ -539,7 +542,7 @@ html:not(.js) .demo {
 
 .timing__title {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .timing dl {
@@ -556,8 +559,8 @@ html:not(.js) .demo {
 }
 
 .timing__row dd {
-  font: 400 clamp(2.75rem, 5vw, 5rem) / 1 var(--display);
-  letter-spacing: -0.015em;
+  font: 400 clamp(2.375rem, 4vw, 4.25rem) / 1.1 var(--display);
+  letter-spacing: -0.025em;
 }
 
 .timing__bar {
@@ -565,15 +568,17 @@ html:not(.js) .demo {
   width: calc(var(--share) * 100%);
   height: 3.25rem;
   margin-top: 0.75rem;
-  background: repeating-linear-gradient(to bottom, var(--field) 0 2px, transparent 2px 6px);
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 4px);
 }
 
-.timing__row:last-child :is(dd, .timing__bar) {
-  color: var(--pink);
+.timing__row dt,
+.timing__row:first-child dd,
+.timing__note {
+  color: var(--quiet);
 }
 
 .timing__row:last-child .timing__bar {
-  background: repeating-linear-gradient(to bottom, var(--pink) 0 4px, transparent 4px 6px);
+  background: repeating-linear-gradient(to bottom, var(--foil-3) 0 3px, transparent 3px 4px);
 }
 
 .timing__note {
@@ -605,13 +610,11 @@ html:not(.js) .demo {
 .project--quote {
   display: grid;
   row-gap: 2rem;
-  padding-top: calc(var(--space) + var(--edge));
-  background: linear-gradient(to bottom, var(--thinning)) top / 100% var(--edge) no-repeat;
 }
 
 .refusal {
-  font: 400 clamp(2.875rem, 7vw, 7.5rem) / 0.94 var(--display);
-  letter-spacing: -0.02em;
+  font: 400 clamp(2.375rem, 5.7vw, 6.25rem) / 1.08 var(--display);
+  letter-spacing: -0.03em;
 }
 
 .refusal p {
@@ -621,7 +624,7 @@ html:not(.js) .demo {
 @media (min-width: 56rem) {
   /* The opening quote mark hangs in the margin, so the words line up with the page. */
   .refusal p {
-    text-indent: -0.42em;
+    text-indent: -0.4em;
   }
 }
 
@@ -630,26 +633,27 @@ html:not(.js) .demo {
 .about {
   display: grid;
   gap: 2.5rem;
-  padding-bottom: calc(var(--space) + var(--edge));
-  background:
-    linear-gradient(to top, var(--thinning)) bottom / 100% var(--edge) no-repeat,
-    var(--blush);
+  background: var(--stone);
 }
 
 .about__title {
-  font: 400 clamp(2.125rem, 4.2vw, 4.5rem) / 1 var(--display);
-  letter-spacing: -0.012em;
+  font: 400 clamp(1.875rem, 3.4vw, 3.75rem) / 1.16 var(--display);
+  letter-spacing: -0.025em;
 }
 
 .about__facts > div {
   display: grid;
   gap: 0.125rem 1.5rem;
   padding-block: 0.875rem;
-  border-top: 2px solid var(--bottle);
+  border-top: 1px solid var(--hair);
 }
 
 .about__facts dt {
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.about__facts dd {
+  color: var(--quiet);
 }
 
 @media (min-width: 40rem) {
@@ -668,18 +672,19 @@ html:not(.js) .demo {
 /* ----------------------------------------------------------------- Contact */
 
 .contact {
-  background: var(--bottle);
-  color: var(--mint);
+  background: var(--black);
+  color: var(--pearl);
   padding-bottom: max(2rem, env(safe-area-inset-bottom));
 }
 
 .contact__title {
-  font: 400 clamp(2.875rem, 8vw, 8.5rem) / 0.92 var(--display);
-  letter-spacing: -0.022em;
+  font: 400 clamp(2.5rem, 6.6vw, 7rem) / 1.06 var(--display);
+  letter-spacing: -0.03em;
 }
 
 .contact__lead {
   margin-top: 1.25rem;
+  color: var(--quiet);
   font-size: 1.25rem;
 }
 
@@ -687,8 +692,8 @@ html:not(.js) .demo {
   display: inline-block;
   margin-top: 0.75rem;
   padding-block: 0.75rem;
-  color: var(--pink);
-  font: 600 clamp(1.25rem, 3.4vw, 3.25rem) / 1.2 var(--text);
+  font: 400 clamp(1.25rem, 3vw, 3rem) / 1.2 var(--text);
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
@@ -706,6 +711,9 @@ html:not(.js) .demo {
   justify-content: space-between;
   gap: 0.75rem 2rem;
   margin-top: clamp(3rem, 6vw, 6rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hair);
+  color: var(--quiet);
   font-size: 1rem;
 }
 

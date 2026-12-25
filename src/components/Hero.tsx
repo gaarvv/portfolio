@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { enquiryHref, hero, site } from "@/content";
 import { createEngraving, type Engraving, type Point } from "@/lib/engraving";
+import { ONE, RUPEE } from "@/lib/glyphs";
 import { createPayout } from "@/lib/payout";
 
 const BATCH = 200;
@@ -31,6 +32,16 @@ function Ticks({ slots }: { slots: Slot[] }) {
       <path className="ticks__waiting" d={path("waiting", 8.5) + unused} />
       <path className="ticks__refused" d={path("refused", 5)} />
       <path className="ticks__paid" d={path("paid", 0)} />
+    </svg>
+  );
+}
+
+/** The symbol without its relief, for browsers that can't run the engraving. */
+function PlainSymbol({ glyph }: { glyph: typeof RUPEE }) {
+  const [x0, y0, x1, y1] = glyph.bounds;
+  return (
+    <svg className="hero__symbol" viewBox={`${x0} ${-y1} ${x1 - x0} ${y1 - y0}`} focusable="false">
+      <path d={glyph.path} transform="scale(1 -1)" />
     </svg>
   );
 }
@@ -74,9 +85,13 @@ export function Hero() {
     ];
 
     const styles = getComputedStyle(stageEl);
+    const ink = (token: string) => styles.getPropertyValue(token).trim();
     const drawing = createEngraving(canvasEl, {
-      fieldInk: styles.getPropertyValue("--field").trim(),
-      faceInk: styles.getPropertyValue("--pink").trim(),
+      inks: {
+        lineNear: ink("--line"),
+        lineFar: ink("--line-far"),
+        foil: [ink("--foil-1"), ink("--foil-2"), ink("--foil-3")],
+      },
       still: prefersStill(),
       onLost: () => setPlain(true),
     });
@@ -194,6 +209,14 @@ export function Hero() {
     setLatest(0);
   };
 
+  // Touch screens have no pointer to tilt the light with, so scrolling does it.
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    const onScroll = () => engraving.current?.tilt(window.scrollY / window.innerHeight);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const follow = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse") engraving.current?.point(toStage(event.clientX, event.clientY));
   };
@@ -229,7 +252,7 @@ export function Hero() {
         aria-hidden="true"
         onPointerDown={(event) => engraving.current?.refuse(toStage(event.clientX, event.clientY), 0.8)}
       >
-        <span className="hero__symbol">{paid ? "1" : "₹"}</span>
+        <PlainSymbol glyph={paid ? ONE : RUPEE} />
       </div>
 
       <div ref={copy} className="hero__copy">
@@ -237,7 +260,7 @@ export function Hero() {
         <div className="demo">
           <h2 className="demo__title">{hero.demo.title}</h2>
           <div className="demo__controls">
-            <button type="button" className="button button--pink" onClick={send}>
+            <button type="button" className="button button--solid" onClick={send}>
               {paid ? hero.demo.payAgain : hero.demo.pay}
             </button>
             <button type="button" className="button" onClick={sendBatch} aria-disabled={waiting > 0 || undefined}>

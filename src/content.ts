@@ -111,5 +111,5 @@ export const about = {
 export const contact = {
   title: "Tell me what you’re building.",
   lead: "Say what you need and when you need it. I’m on India time, UTC+5:30.",
-  colophon: "Set in Rozha One and Anek Latin, both drawn in India.",
+  colophon: "Set in Prata and Anek Latin.",
 };
