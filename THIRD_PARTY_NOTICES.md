@@ -43,7 +43,7 @@ SOFTWARE.
 
 ## npm packages
 
-The site also bundles open-source packages, including three.js and Lenis (both MIT). Their licence texts ship inside each package under `node_modules/`.
+The site also bundles open-source packages, including three.js, Lenis and Vercel Web Analytics (`@vercel/analytics`), all MIT. Their licence texts ship inside each package under `node_modules/`.
 
 ## Typeface
 
