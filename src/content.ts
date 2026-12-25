@@ -7,8 +7,10 @@
 
 export const site = {
   name: "Garv Shrivastava",
-  role: "Backend engineer",
+  role: "AI products and B2B platforms",
   email: "garvshrivastava2403@gmail.com",
+  /** Prefilled subject line for project emails. */
+  enquirySubject: "Project enquiry",
   location: "India",
   /** Set to "/Garv_Shrivastava_Resume.pdf" after adding the PDF to /public. It contains a phone number. */
   resumeUrl: null as string | null,
@@ -18,11 +20,77 @@ export const site = {
     leetcode: "https://leetcode.com/u/gaarvv",
   },
   description:
-    "Backend engineer working in Java and Spring Boot. Builder of Offerava and PaperMind.",
+    "Garv Shrivastava builds AI products and B2B platforms, from the database to the checkout. See Offerava, PaperMind and escrow payouts for a B2B marketplace.",
 };
 
+/** The page's one action: an email with the subject already filled in. */
+export const enquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(site.enquirySubject)}`;
+
 export const hero = {
-  lead: "Backend engineer working in Java and Spring Boot. At Dabhand Solutions I make escrow payouts and scheduled jobs happen exactly once.",
+  lead: "I build AI products and B2B platforms, from the database to the checkout. I’m at my best where mistakes are expensive: payouts that must run once, answers that must cite a source.",
+  action: "Email me about a project",
+};
+
+/** A sentence with links in it: each part is plain text, or a link to proof further down the page. */
+export type Part = string | { text: string; href: string };
+
+export type Service = {
+  name: string;
+  what: string;
+  proof: Part[];
+};
+
+export const services = {
+  title: "What I can build for you",
+  intro: "I take on freelance and contract projects. Every claim here links to the work behind it.",
+  items: [
+    {
+      name: "AI products",
+      what: "Chat, search and writing features on language models that answer from your own data, and say so when they can’t.",
+      proof: [
+        { text: "PaperMind", href: "#papermind" },
+        " answers only from your PDFs and cites the page. ",
+        { text: "Offerava", href: "#offerava" },
+        "’s résumé writer falls back to fixed rules when the model fails.",
+      ],
+    },
+    {
+      name: "B2B platforms and marketplaces",
+      what: "Company accounts, listings, escrow and payouts, built so that money moves once and accounts stay with their owners.",
+      proof: [
+        "At ",
+        { text: "Erovians", href: "#work" },
+        ", a B2B marketplace, I built escrow payout processing for more than ₹3\u00a0crore, with 0 duplicates in a 200-attempt concurrency test.",
+      ],
+    },
+    {
+      name: "New products, end to end",
+      what: "From the first database table to the checkout page, with the data pipelines, AI and payments in between.",
+      proof: [
+        "I’m the only developer on ",
+        { text: "Offerava", href: "#offerava" },
+        ": scrapers for 10+ job sources, ranking, an AI writer and checkout, and it’s live.",
+      ],
+    },
+    {
+      name: "Faster, safer backends",
+      what: "Slow endpoints and jobs that run twice, measured first, then fixed and covered by tests.",
+      proof: [
+        "A company listing at ",
+        { text: "Erovians", href: "#work" },
+        " went from 293.6\u00a0ms to 24.4\u00a0ms at the median, 12× faster.",
+      ],
+    },
+    {
+      name: "Internal tools",
+      what: "Back-office software for the team that runs your business, from payroll to attendance.",
+      proof: [
+        "Payroll and attendance by QR code for ",
+        { text: "Dabhand’s internal ERP", href: "#work" },
+        ", used by 50 employees across 5 departments.",
+      ],
+    },
+  ] satisfies Service[],
 };
 
 export type Fix = {
@@ -104,15 +172,7 @@ export const dabhand = {
       ],
     },
   ] satisfies FixGroup[],
-  also: "For Dabhand’s internal ERP I designed and shipped payroll computation and QR-code attendance, used by 50 employees across 5 departments.",
-};
-
-export const growthNatives = {
-  company: "Growth Natives",
-  role: "Marketing automation developer intern",
-  dates: "Jan – May 2026",
-  summary:
-    "Built 50+ responsive email templates and landing pages from a library of 100+ reusable components, and checked each one in 15+ email clients with Email on Acid before it went out.",
+  also: "For Dabhand’s internal ERP I designed and shipped payroll and attendance by QR code, used by 50 employees across 5 departments.",
 };
 
 export const offerava = {
@@ -173,13 +233,20 @@ export const smallerBuilds = [
 
 export const about = {
   paragraphs: [
-    "I’m a backend engineer at Dabhand Solutions in India, working mostly in Java and Spring Boot on PostgreSQL and Redis. The work I like best has a clear right answer: a payout that happens once, a job that runs once, a listing that answers in 24.4\u00a0ms.",
-    "Outside work I build in Python. Offerava and PaperMind are both live, and both show their work instead of making things up.",
+    "I’m a backend engineer in India. At Dabhand Solutions I work in Java and Spring Boot, on PostgreSQL and Redis. The work I like best has a clear right answer: a payout that happens once, a job that runs once, a listing that answers in 24.4\u00a0ms.",
+    "Outside Dabhand I take on freelance and contract projects, and I build my own products in Python. Offerava and PaperMind are both live, and both show their work instead of making things up.",
   ],
   education: {
     school: "Chandigarh University",
     degree: "B.E. in Computer Science and Engineering",
     dates: "2022 – 2026",
+  },
+  earlier: {
+    company: "Growth Natives",
+    role: "Marketing automation developer intern",
+    dates: "Jan – May 2026",
+    summary:
+      "Built 50+ responsive email templates and landing pages from a library of 100+ reusable components, and checked each one in 15+ email clients with Email on Acid before it went out.",
   },
   practice: "450+ data structures and algorithms problems solved on LeetCode and Codeforces.",
   skills: [
@@ -189,4 +256,11 @@ export const about = {
     { group: "Tools", items: "Docker, Maven, Git, Postman" },
     { group: "Concepts", items: "Concurrency control, distributed locking, idempotency, caching, LLM integration" },
   ],
+};
+
+export const contact = {
+  title: "Tell me what you’re building.",
+  lead: "Email me what you need and when you need it. I take on freelance and contract projects, and I work from India on IST (UTC+5:30).",
+  colophon:
+    "Every number on this page comes from my résumé or the projects’ own code. Set in Schibsted Grotesk.",
 };

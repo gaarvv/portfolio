@@ -4,9 +4,9 @@ import { Experience } from "@/components/Experience";
 import { Hero } from "@/components/Hero";
 import { Offerava } from "@/components/Offerava";
 import { PaperMind } from "@/components/PaperMind";
+import { Services } from "@/components/Services";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SmallerBuilds } from "@/components/SmallerBuilds";
-import { Sweep } from "@/components/Sweep";
 
 export default function Home() {
   return (
@@ -14,14 +14,16 @@ export default function Home() {
       <SiteHeader />
       <main id="main" tabIndex={-1}>
         <Hero />
+        <Services />
         <Experience />
-        <Offerava />
-        <PaperMind />
-        <SmallerBuilds />
+        <div id="projects">
+          <Offerava />
+          <PaperMind />
+          <SmallerBuilds />
+        </div>
         <About />
       </main>
       <Contact />
-      <Sweep />
     </>
   );
 }

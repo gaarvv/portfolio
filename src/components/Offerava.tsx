@@ -6,7 +6,7 @@ import resume from "@/assets/work/offerava-resume.webp";
 
 export function Offerava() {
   return (
-    <section id="projects" className="section" aria-labelledby="offerava-title">
+    <section id="offerava" className="section" aria-labelledby="offerava-title">
       <div className="wrap">
         <div className="offerava__head grid">
           <h2 id="offerava-title" className="h2 offerava__title">

@@ -170,8 +170,9 @@ a:hover {
   column-gap: var(--gutter);
 }
 
+/* Margin rather than padding, so a jump to #services lands on its heading. */
 .section {
-  padding-block-start: var(--section);
+  margin-block-start: var(--section);
 }
 
 /* ==========================================================================
@@ -209,8 +210,8 @@ a:hover {
   color: var(--ink-2);
 }
 
-.num {
-  font-variant-numeric: tabular-nums;
+.nowrap {
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -253,7 +254,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Header: a plain bar. Wordmark, three links, one action.
+   Header: a plain bar. Wordmark, four links, one action.
    ========================================================================== */
 
 .site-header {
@@ -335,7 +336,7 @@ a:hover {
 }
 
 .hero__lead {
-  max-width: 34ch;
+  max-width: 38ch;
   margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
 }
 
@@ -345,6 +346,73 @@ a:hover {
   align-items: center;
   gap: 0.75rem 1.75rem;
   margin-block-start: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+/* On phones the button takes its own row; the two links share the next. */
+@media (max-width: 29.99rem) {
+  .hero__actions .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ==========================================================================
+   Services: what a client can hire me for. Each line links to its proof.
+   ========================================================================== */
+
+.services {
+  align-items: start;
+  row-gap: 2.5rem;
+}
+
+.services__head {
+  grid-column: 1 / span 5;
+  position: sticky;
+  top: 2rem;
+}
+
+.services__intro {
+  max-width: 30ch;
+  margin-block: 1.25rem 0.5rem;
+}
+
+.services__list {
+  grid-column: 7 / -1;
+  display: grid;
+  gap: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.service__name {
+  font-size: var(--size-lead);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.service__what {
+  max-width: 46ch;
+  margin-block-start: 0.625rem;
+}
+
+.service__proof {
+  max-width: 54ch;
+  margin-block-start: 0.75rem;
+  color: var(--ink-2);
+}
+
+.service__proof a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+  .services__head,
+  .services__list {
+    grid-column: 1 / -1;
+  }
+
+  .services__head {
+    position: static;
+  }
 }
 
 /* ==========================================================================
@@ -428,32 +496,9 @@ a:hover {
   margin-block-start: 2rem;
 }
 
-.earlier {
-  margin-block-start: clamp(4rem, 8vw, 6.5rem);
-  row-gap: 0.75rem;
-}
-
-.earlier__head {
-  grid-column: 1 / span 4;
-}
-
-.earlier__name {
-  font-size: var(--size-lead);
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-
-.earlier__body {
-  grid-column: 5 / -1;
-  max-width: 60ch;
-}
-
 @media (max-width: 47.99rem) {
   .experience__title,
-  .experience__meta,
-  .earlier__head,
-  .earlier__body {
+  .experience__meta {
     grid-column: 1 / -1;
   }
 
@@ -499,34 +544,12 @@ a:hover {
   }
 }
 
-/* The one highlighted result. The swipe is drawn by ::before so it can move
-   with transform only; without JavaScript it is simply there. */
+/* The one highlighted result: the accent's only use besides the main button. */
 .mark {
-  position: relative;
-  z-index: 0;
-  white-space: nowrap;
-  background-color: transparent;
-  color: var(--on-mark);
-}
-
-.mark::before {
-  content: "";
-  position: absolute;
-  inset: -0.12em -0.22em;
-  z-index: -1;
+  padding: 0.04em 0.12em;
   background-color: var(--mark);
-  transform-origin: left center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mark[data-sweep="armed"]::before {
-    transform: scaleX(0);
-  }
-
-  .mark[data-sweep="on"]::before {
-    transform: scaleX(1);
-    transition: transform 0.75s var(--ease-out);
-  }
+  color: var(--on-mark);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -631,9 +654,49 @@ a:hover {
   margin-inline-start: -0.04em;
 }
 
-/* Hang the opening quote mark so the letters align with the text above. */
-.refusal__quote p {
-  text-indent: -0.42em;
+/* The typed reply. The hidden sizer and the live text share one grid cell,
+   so the block is full size before the first letter appears. */
+.typed {
+  display: grid;
+}
+
+.typed__sizer,
+.typed__live {
+  grid-area: 1 / 1;
+}
+
+.typed__sizer {
+  visibility: hidden;
+}
+
+/* Zero net width, so the caret never changes where lines break. */
+.typed__caret {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.74em;
+  margin-inline: 0.04em -0.1em;
+  vertical-align: -0.02em;
+  background-color: currentColor;
+}
+
+.typed[data-phase="done"] .typed__caret {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typed[data-phase="thinking"] .typed__caret {
+    animation: caret-blink 1.1s steps(1, end) infinite;
+  }
+
+  .typed[data-phase="done"] .typed__caret {
+    transition: opacity 0.3s ease 0.9s;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .refusal__note {
@@ -717,6 +780,7 @@ a:hover {
 .about__prose {
   grid-column: 1 / span 7;
   display: grid;
+  align-content: start;
   gap: 1.25rem;
   max-width: 40ch;
 }
@@ -731,10 +795,34 @@ a:hover {
   font-weight: 700;
 }
 
+/* Skills run as one row under the prose and facts, like a spec sheet. */
+.about__skills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.75rem var(--gutter);
+  margin-block-start: clamp(3rem, 6vw, 4.5rem);
+}
+
+@media (max-width: 63.99rem) {
+  .about__skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 47.99rem) {
   .about__prose,
   .about__facts {
     grid-column: 1 / -1;
+  }
+
+  .about__skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .about__skills {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -747,6 +835,11 @@ a:hover {
   padding-block: clamp(4.5rem, 9vw, 8rem) clamp(2rem, 4vw, 3rem);
   background-color: var(--ink);
   color: var(--paper);
+}
+
+.contact__lead {
+  max-width: 40ch;
+  margin-block-start: clamp(1rem, 2vw, 1.5rem);
 }
 
 .contact__email {
@@ -773,8 +866,8 @@ a:hover {
 }
 
 /* ==========================================================================
-   Motion: one load sequence in the hero, one highlighter swipe.
-   CSS only, so nothing is hidden if a script fails.
+   Motion: one load sequence in the hero (CSS only), and one typed reply in
+   PaperMind (see TypedReply.tsx). Nothing is hidden if a script fails.
    ========================================================================== */
 
 @media (prefers-reduced-motion: no-preference) {

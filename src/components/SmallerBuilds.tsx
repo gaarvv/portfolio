@@ -12,11 +12,12 @@ export function SmallerBuilds() {
             <li key={build.name} className="build grid">
               <h3 className="build__name">{build.name}</h3>
               <p className="build__summary">{build.summary}</p>
-              <p className="small build__meta">
-                <span className="quiet">{build.stack}</span>
-                <br />
-                <a href={build.repo}>Code on GitHub</a>
-              </p>
+              <div className="build__meta">
+                <p className="small quiet">{build.stack}</p>
+                <a className="text-link" href={build.repo}>
+                  Code on GitHub
+                </a>
+              </div>
             </li>
           ))}
         </ul>

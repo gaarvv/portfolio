@@ -1,8 +1,9 @@
 import { papermind } from "@/content";
+import { TypedReply } from "@/components/TypedReply";
 
 export function PaperMind() {
   return (
-    <section className="section" aria-labelledby="papermind-title">
+    <section id="papermind" className="section" aria-labelledby="papermind-title">
       <div className="wrap">
         <h2 id="papermind-title" className="h2">
           {papermind.name}
@@ -11,7 +12,7 @@ export function PaperMind() {
 
         <figure className="refusal">
           <blockquote className="display refusal__quote">
-            <p>“{papermind.refusal}”</p>
+            <TypedReply text={`“${papermind.refusal}”`} />
           </blockquote>
           <figcaption className="refusal__note">{papermind.refusalNote}</figcaption>
         </figure>

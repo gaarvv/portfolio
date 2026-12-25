@@ -1,4 +1,4 @@
-import { dabhand, growthNatives, type Fix } from "@/content";
+import { dabhand, type Fix } from "@/content";
 
 /** Renders a result, wrapping its highlighted words in the page's one <mark>. */
 function Result({ fix }: { fix: Fix }) {
@@ -8,10 +8,25 @@ function Result({ fix }: { fix: Fix }) {
   return (
     <>
       {result.slice(0, at)}
-      <mark className="mark" data-sweep="">
-        {highlight}
-      </mark>
+      <mark className="mark">{highlight}</mark>
       {result.slice(at + highlight.length)}
+    </>
+  );
+}
+
+/** Keeps hyphenated words like “sign-up” whole in the narrow first column. */
+function Unbroken({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\S*-\S*)/).map((part, i) =>
+        part.includes("-") ? (
+          <span key={i} className="nowrap">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
     </>
   );
 }
@@ -27,7 +42,7 @@ export function Experience() {
             {dabhand.company}
           </h2>
           <p className="experience__meta">
-            {dabhand.role}, <span className="num">{dabhand.dates}</span>
+            {dabhand.role}, <span className="nowrap">{dabhand.dates}</span>
             <br />
             <span className="quiet">{dabhand.stack}</span>
           </p>
@@ -67,7 +82,7 @@ export function Experience() {
               {group.fixes.map((fix) => (
                 <tr key={fix.area} className="fixes__row" role="row">
                   <th scope="row" role="rowheader" className="fixes__area">
-                    {fix.area}
+                    <Unbroken text={fix.area} />
                   </th>
                   <td role="cell" className="fixes__cell">
                     <span className="fixes__label" aria-hidden="true">
@@ -81,7 +96,7 @@ export function Experience() {
                     </span>
                     {fix.change}
                   </td>
-                  <td role="cell" className="fixes__result num">
+                  <td role="cell" className="fixes__result">
                     <span className="fixes__label" aria-hidden="true">
                       Result
                     </span>
@@ -94,16 +109,6 @@ export function Experience() {
         </table>
 
         <p className="experience__also">{dabhand.also}</p>
-
-        <div className="earlier grid">
-          <div className="earlier__head">
-            <h3 className="earlier__name">{growthNatives.company}</h3>
-            <p className="quiet">
-              {growthNatives.role}, <span className="num">{growthNatives.dates}</span>
-            </p>
-          </div>
-          <p className="earlier__body">{growthNatives.summary}</p>
-        </div>
       </div>
     </section>
   );

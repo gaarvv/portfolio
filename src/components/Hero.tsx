@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { hero, site } from "@/content";
+import { enquiryHref, hero, site } from "@/content";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -13,8 +13,8 @@ export function Hero() {
         {hero.lead}
       </p>
       <div className="hero__actions rise" style={step(2)}>
-        <a className="button" href={`mailto:${site.email}`}>
-          Email me
+        <a className="button" href={enquiryHref}>
+          {hero.action}
         </a>
         <a className="text-link" href={site.links.github}>
           GitHub

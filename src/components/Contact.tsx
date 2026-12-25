@@ -1,4 +1,4 @@
-import { site } from "@/content";
+import { contact, enquiryHref, site } from "@/content";
 
 export function Contact() {
   const [user, domain] = site.email.split("@");
@@ -6,9 +6,10 @@ export function Contact() {
     <footer id="contact" className="contact" aria-labelledby="contact-title">
       <div className="wrap">
         <h2 id="contact-title" className="h2">
-          Email is the fastest way to reach me.
+          {contact.title}
         </h2>
-        <a className="contact__email" href={`mailto:${site.email}`}>
+        <p className="lead contact__lead">{contact.lead}</p>
+        <a className="contact__email" href={enquiryHref}>
           {user}@<wbr />
           {domain}
         </a>
@@ -37,7 +38,7 @@ export function Contact() {
           ) : null}
         </ul>
         <p className="small contact__fine">
-          {site.name}, {site.location}. Set in Schibsted Grotesk.
+          {site.name}, {site.location}. {contact.colophon}
         </p>
       </div>
     </footer>
