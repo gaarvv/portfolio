@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local env files
+.env*
+
+# vercel
+.vercel
+
+# gstack browser state and logs
+.gstack/
+
+# misc
+.DS_Store
+npm-debug.log*

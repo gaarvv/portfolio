@@ -1,0 +1,796 @@
+/* ==========================================================================
+   Tokens. Every colour and type role on the page comes from here.
+   One ground, one ink, one accent (the highlighter). See DESIGN.md.
+   ========================================================================== */
+
+:root {
+  --paper: #f4f4f0;
+  --plate: #e7e7e1;
+  --ink: #17181c;
+  --ink-2: #565a63;
+  --mark: #ffe14d;
+  --on-mark: #17181c;
+  --rule: rgb(23 24 28 / 0.16);
+
+  --font: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Five sizes do all the work. */
+  --size-display: clamp(3rem, 15vw, 9.5rem);
+  --size-h2: clamp(2.125rem, 4.2vw, 3.75rem);
+  --size-lead: clamp(1.25rem, 1.1rem + 0.55vw, 1.625rem);
+  --size-body: 1.125rem;
+  --size-small: 0.9375rem;
+
+  --margin: clamp(1rem, 3.2vw, 2rem);
+  --gutter: clamp(1rem, 2vw, 1.5rem);
+  --max: 86rem;
+  --section: clamp(6.5rem, 12vw, 11rem);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121316;
+    --plate: #1c1d22;
+    --ink: #ecece7;
+    --ink-2: #aeb1b8;
+    --on-mark: #121316;
+    --rule: rgb(236 236 231 / 0.16);
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness 0.15s ease;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background-color: var(--mark);
+  color: var(--on-mark);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: var(--margin);
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.section {
+  padding-block-start: var(--section);
+}
+
+/* ==========================================================================
+   Type roles
+   ========================================================================== */
+
+.display {
+  font-size: var(--size-display);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.h2 {
+  font-size: var(--size-h2);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: var(--size-lead);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.small {
+  font-size: var(--size-small);
+  line-height: 1.5;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Controls. Buttons are square and flat, like a highlighted phrase.
+   ========================================================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding-inline: 1.5rem;
+  background-color: var(--mark);
+  color: var(--on-mark);
+  font-weight: 700;
+  font-size: var(--size-body);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.button:hover {
+  background-color: color-mix(in oklab, var(--mark) 86%, var(--ink));
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline-color: var(--ink);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Header: a plain bar. Wordmark, three links, one action.
+   ========================================================================== */
+
+.site-header {
+  padding-block: 1rem;
+}
+
+.site-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2rem;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  margin-inline-start: auto;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  text-decoration-line: underline;
+}
+
+.site-header__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.site-header__action:hover {
+  background-color: color-mix(in oklab, var(--ink) 82%, var(--paper));
+}
+
+@media (max-width: 40rem) {
+  .site-header__bar {
+    justify-content: space-between;
+  }
+
+  .site-nav {
+    order: 3;
+    width: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+
+.hero {
+  padding-block: clamp(3.5rem, 9vw, 8.5rem) 0;
+}
+
+.hero__title {
+  margin-inline-start: -0.04em;
+}
+
+.hero__lead {
+  max-width: 34ch;
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-block-start: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+/* ==========================================================================
+   Experience: a real table of fixes. Problem, change, result.
+   ========================================================================== */
+
+.experience__head {
+  align-items: end;
+  row-gap: 1rem;
+}
+
+.experience__title {
+  grid-column: 1 / span 7;
+}
+
+.experience__meta {
+  grid-column: 8 / -1;
+}
+
+.experience__intro {
+  max-width: 44ch;
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.fixes {
+  width: 100%;
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.fixes th,
+.fixes td {
+  padding: 1.25rem 1.25rem 1.25rem 0;
+  vertical-align: top;
+}
+
+.fixes__cols th {
+  padding-block: 0 0.75rem;
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.fixes__group th {
+  padding-block: 2.5rem 0.75rem;
+  font-weight: 400;
+}
+
+.fixes__product {
+  font-size: var(--size-lead);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.fixes__row {
+  border-block-start: 1px solid var(--rule);
+}
+
+.fixes__area {
+  width: 15%;
+  font-weight: 700;
+}
+
+.fixes__cell {
+  width: 28%;
+}
+
+.fixes__result {
+  width: 29%;
+  padding-inline-end: 0;
+  font-weight: 600;
+}
+
+.fixes__label {
+  display: none;
+}
+
+.experience__also {
+  max-width: 62ch;
+  margin-block-start: 2rem;
+}
+
+.earlier {
+  margin-block-start: clamp(4rem, 8vw, 6.5rem);
+  row-gap: 0.75rem;
+}
+
+.earlier__head {
+  grid-column: 1 / span 4;
+}
+
+.earlier__name {
+  font-size: var(--size-lead);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.earlier__body {
+  grid-column: 5 / -1;
+  max-width: 60ch;
+}
+
+@media (max-width: 47.99rem) {
+  .experience__title,
+  .experience__meta,
+  .earlier__head,
+  .earlier__body {
+    grid-column: 1 / -1;
+  }
+
+  .fixes,
+  .fixes tbody,
+  .fixes tr,
+  .fixes th,
+  .fixes td {
+    display: block;
+    width: auto;
+  }
+
+  .fixes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fixes th,
+  .fixes td {
+    padding: 0;
+  }
+
+  .fixes__group th {
+    padding-block: 2.5rem 0.5rem;
+  }
+
+  .fixes__row {
+    padding-block: 1.25rem;
+  }
+
+  .fixes__row > * + * {
+    margin-block-start: 0.875rem;
+  }
+
+  .fixes__label {
+    display: block;
+    font-size: var(--size-small);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+}
+
+/* The one highlighted result. The swipe is drawn by ::before so it can move
+   with transform only; without JavaScript it is simply there. */
+.mark {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+  background-color: transparent;
+  color: var(--on-mark);
+}
+
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: -0.12em -0.22em;
+  z-index: -1;
+  background-color: var(--mark);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark[data-sweep="armed"]::before {
+    transform: scaleX(0);
+  }
+
+  .mark[data-sweep="on"]::before {
+    transform: scaleX(1);
+    transition: transform 0.75s var(--ease-out);
+  }
+}
+
+/* ==========================================================================
+   Offerava: led by real screens of the live product.
+   ========================================================================== */
+
+.offerava__head {
+  row-gap: 1.25rem;
+}
+
+.offerava__title {
+  grid-column: 1 / span 5;
+}
+
+.offerava__intro {
+  grid-column: 6 / -1;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-block-start: 1rem;
+}
+
+.shot {
+  background-color: var(--plate);
+}
+
+.shot img {
+  width: 100%;
+}
+
+.shot__caption {
+  max-width: 46ch;
+  margin-block-start: 1rem;
+}
+
+.offerava__home {
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+}
+
+.offerava__pair {
+  margin-block-start: var(--gutter);
+  row-gap: 3rem;
+  align-items: start;
+}
+
+.offerava__score {
+  grid-column: 1 / span 6;
+}
+
+.offerava__resume {
+  grid-column: 7 / span 6;
+  margin-block-start: clamp(0rem, 10vw, 9rem);
+}
+
+.offerava__notes {
+  margin-block-start: clamp(3rem, 6vw, 5rem);
+  row-gap: 1.5rem;
+}
+
+.offerava__note {
+  grid-column: span 6;
+  max-width: 52ch;
+}
+
+.offerava__stack {
+  grid-column: 1 / -1;
+  margin-block-start: 1rem;
+}
+
+@media (max-width: 47.99rem) {
+  .offerava__title,
+  .offerava__intro,
+  .offerava__score,
+  .offerava__resume,
+  .offerava__note {
+    grid-column: 1 / -1;
+  }
+
+  .offerava__resume {
+    margin-block-start: 0;
+  }
+}
+
+/* ==========================================================================
+   PaperMind: one sentence, set as large as the name.
+   ========================================================================== */
+
+.papermind__intro {
+  max-width: 40ch;
+  margin-block-start: 1.25rem;
+}
+
+.refusal {
+  margin-block-start: clamp(3rem, 6vw, 5rem);
+}
+
+.refusal__quote {
+  max-width: 13em;
+  margin-inline-start: -0.04em;
+}
+
+/* Hang the opening quote mark so the letters align with the text above. */
+.refusal__quote p {
+  text-indent: -0.42em;
+}
+
+.refusal__note {
+  max-width: 48ch;
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.papermind__how {
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  row-gap: 1rem;
+}
+
+.papermind__how-text {
+  grid-column: 1 / span 6;
+  max-width: 60ch;
+}
+
+.papermind__meta {
+  grid-column: 8 / -1;
+}
+
+@media (max-width: 47.99rem) {
+  .papermind__how-text,
+  .papermind__meta {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   Smaller builds: rows, not cards.
+   ========================================================================== */
+
+.builds__title {
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.build {
+  padding-block: 1.5rem;
+  row-gap: 0.5rem;
+  align-items: baseline;
+}
+
+.build + .build {
+  border-block-start: 1px solid var(--rule);
+}
+
+.build__name {
+  grid-column: 1 / span 3;
+  font-size: var(--size-lead);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.build__summary {
+  grid-column: 4 / span 6;
+  max-width: 58ch;
+}
+
+.build__meta {
+  grid-column: 10 / -1;
+}
+
+@media (max-width: 47.99rem) {
+  .build__name,
+  .build__summary,
+  .build__meta {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   About
+   ========================================================================== */
+
+.about__body {
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+  row-gap: 3rem;
+}
+
+.about__prose {
+  grid-column: 1 / span 7;
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40ch;
+}
+
+.about__facts {
+  grid-column: 9 / -1;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.about__fact dt {
+  font-weight: 700;
+}
+
+@media (max-width: 47.99rem) {
+  .about__prose,
+  .about__facts {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   Contact: the close. The page inverts once, here.
+   ========================================================================== */
+
+.contact {
+  margin-block-start: var(--section);
+  padding-block: clamp(4.5rem, 9vw, 8rem) clamp(2rem, 4vw, 3rem);
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.contact__email {
+  display: inline-block;
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: min(var(--size-h2), 7.4vw);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.14em;
+}
+
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+}
+
+.contact__fine {
+  margin-block-start: clamp(4rem, 8vw, 6.5rem);
+  color: color-mix(in oklab, var(--paper) 70%, var(--ink));
+}
+
+/* ==========================================================================
+   Motion: one load sequence in the hero, one highlighter swipe.
+   CSS only, so nothing is hidden if a script fails.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.8s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
