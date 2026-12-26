@@ -1,12 +1,12 @@
 import { contact, enquiryHref, site } from "@/content";
 import { CopyEmail } from "@/components/CopyEmail";
-import { MetalWindow } from "@/components/MetalWindow";
+import { SceneWindow } from "@/components/SceneWindow";
 
 export function Contact() {
   const [user, domain] = site.email.split("@");
   return (
     <footer id="contact" className="contact" aria-labelledby="contact-title">
-      <MetalWindow />
+      <SceneWindow />
       <h2 id="contact-title" className="contact__title">
         {contact.title}
       </h2>

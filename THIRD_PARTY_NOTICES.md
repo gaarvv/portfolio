@@ -2,12 +2,15 @@
 
 ## Typefaces
 
-All are licensed under the SIL Open Font License 1.1. The files in `src/fonts` are cut down from the originals to the characters this site uses.
+Both are licensed under the SIL Open Font License 1.1.
 
-- **Prata**, Copyright 2011 The Prata Project Authors. Licence: [`src/fonts/OFL-Prata.txt`](src/fonts/OFL-Prata.txt).
-- **Anek Latin**, Copyright 2021 The Anek Project Authors. Licence: [`src/fonts/OFL-AnekLatin.txt`](src/fonts/OFL-AnekLatin.txt).
-- **Rozha One**, Copyright (c) 2014 Indian Type Foundry. Licence: [`src/fonts/OFL-RozhaOne.txt`](src/fonts/OFL-RozhaOne.txt). Only three outlines are used: the ₹ and 1 in `src/lib/glyphs.ts`, and the G in `src/app/icon.svg`.
+- **Geist**, Copyright (c) 2023 Vercel, in collaboration with basement.studio. All the text on the site is set in it, from the `geist` npm package. Licence: `node_modules/geist/LICENSE.txt`.
+- **Rozha One**, Copyright (c) 2014 Indian Type Foundry. Licence: [`src/fonts/OFL-RozhaOne.txt`](src/fonts/OFL-RozhaOne.txt). Only one outline is used: the G, in `src/lib/glyphs.ts` (the hero's particles) and `src/app/icon.svg`.
 
 ## npm packages
 
 The site also bundles open-source packages, including Vercel Web Analytics (`@vercel/analytics`, MIT). Their licence texts ship inside each package under `node_modules/`.
+
+## Project demos
+
+The videos in `public/work` and their posters in `src/assets/work` are recordings of Garv's own live sites: Offerava, CodeSage, Crochet and PaperMind.

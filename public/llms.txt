@@ -4,7 +4,7 @@
 
 ## Services
 
-- AI products: chat, search and writing features on language models that answer from the client’s own data and say so when they can’t. Proof: PaperMind cites the file and page for each answer; Offerava’s résumé writer falls back to fixed rules when the model fails.
+- AI products: chat, search and writing features on language models that answer from the client’s own data and say so when they can’t. Proof: PaperMind highlights the lines each answer came from, on the original page; Offerava’s résumé writer falls back to fixed rules when the model fails.
 - B2B platforms and marketplaces: company accounts, listings, escrow and payouts. Proof: on a B2B marketplace he works on, he built escrow payout processing for more than ₹3 crore, with 0 duplicates in a 200-attempt concurrency test.
 - New products, end to end: from the first database table to the checkout page. Proof: he is the only developer on Offerava, a live job-matching platform with scrapers for 10+ job sources, ranking, an AI writer and checkout.
 - Faster, safer backends. Proof: a company listing on that marketplace went from 293.6 ms to 24.4 ms at the median on a 3,000-company benchmark, 12× faster.
@@ -17,9 +17,12 @@
 
 ## Projects
 
-- [Offerava](https://offerava.vercel.app): ranks open tech jobs against a résumé for international students in the US. Python, FastAPI, PostgreSQL, Dodo Payments. Code: https://github.com/gaarvv/offerava
-- PaperMind: answers questions across several PDFs, citing file and page. Python, FastAPI, LangChain, ChromaDB, Groq. Code: https://github.com/gaarvv/papermind
-- CodeSage: code review with scores, bugs by line, and complexity. Code: https://github.com/gaarvv/codesage
+All four are live, and each one is shown on the site with a short demo video.
+
+- [Offerava](https://offerava.vercel.app): his own product. Job matching for international students in the US: scores open tech jobs against a résumé, shows each company’s H-1B approvals, and writes a one-page résumé for the job. Python, FastAPI, PostgreSQL. Code: https://github.com/gaarvv/offerava
+- [CodeSage](https://codesage-gaarvv.vercel.app): a game that teaches backend development. You run a railway, and trains move only when your SQL, Postgres, MongoDB, Node.js or Spring Boot code works. Learner code runs in the browser: Postgres in WebAssembly (PGlite), and a small Java interpreter checked against a real Spring Boot app. Code: https://github.com/gaarvv/codesage
+- [Crochet](https://the-crochet.vercel.app): a working demo shop for handmade crochet clothing. Buy as a customer, then see the order arrive as the shop’s owner. Nothing is sold or shipped. React, Express, SQLite, Vercel Blob. Code: https://github.com/gaarvv/Crochet
+- [PaperMind](https://papermind-frontend-orpin.vercel.app): ask questions across PDFs; every answer links to the lines it came from, highlighted on the original page. Python, FastAPI, LangChain, ChromaDB, Groq. Code: https://github.com/gaarvv/papermind
 
 ## Links
 

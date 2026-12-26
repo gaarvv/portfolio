@@ -1,6 +1,6 @@
 # Portfolio
 
-Garv Shrivastava’s site: what I build for clients, and the work that proves it. Next.js 16, React 19 and plain CSS. The liquid metal behind the dark sections is one WebGL shader written for this site, with no 3D or animation library.
+Garv Shrivastava’s site: what I build for clients, and the work that proves it. Next.js 16, React 19 and plain CSS, set in Geist. The 3D particles (the G in the hero, and the terrain behind the dark sections) are one WebGL2 renderer written for this site, with no 3D or animation library.
 
 ## Run it
 
@@ -13,16 +13,19 @@ Before pushing, run `npm run build`, `npm run lint` and `npm run typecheck`.
 
 ## Change the words
 
-All copy lives in [`src/content.ts`](src/content.ts): the hero, the three projects, About and contact. Components only lay it out. Keep every number traceable to the résumé or a project’s repo.
+All copy lives in [`src/content.ts`](src/content.ts): the hero, the four projects, the day job, About and contact. Components only lay it out. Keep every number traceable to the résumé or a project’s repo.
 
 Things you may want to set:
 
 - `site.resumeUrl`: put the PDF in `public/` and set the path. The current résumé has a phone number on it, so the site leaves it out.
-- `papermind.url`: set this once PaperMind’s public address is confirmed, and an “Open PaperMind” link appears.
-- `public/llms.txt`: a plain-text summary for AI assistants. Update it when the services or contact details change.
+- `public/llms.txt`: a plain-text summary for AI assistants. Update it when the services, projects or contact details change.
+
+## Change a project’s demo
+
+Each project has a muted WebM in `public/work/<id>.webm` (960×600, VP9, under 1 MB) and a poster in `src/assets/work/<id>.jpg`, which must be the video’s first frame so the switch is seamless. The card plays the video on hover or keyboard focus, and on touch screens while it’s in view.
 
 ## Deploy
 
 On Vercel, import the repo and deploy; no settings are needed. Set `SITE_URL` to the final domain (for example `https://garv.dev`) so canonical and social links point to it.
 
-See [`DESIGN.md`](DESIGN.md) for the idea behind the page, the palette, the type and how the liquid metal works, and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the font licences.
+See [`DESIGN.md`](DESIGN.md) for the idea behind the page, the palette, the type and how the particles work, and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the font licences.

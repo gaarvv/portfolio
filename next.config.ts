@@ -15,12 +15,20 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   images: {
-    // Screenshots carry small text, so they get a higher quality than the default 75.
+    // The posters are screenshots with small text, so they get a higher quality than the default 75.
     qualities: [75, 90],
     formats: ["image/avif", "image/webp"],
   },
   async headers() {
     return [
+      {
+        // The project demos. A day in the browser; the CDN refreshes them in the background.
+        source: "/work/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400" },
+          { key: "CDN-Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
       {
         source: "/llms.txt",
         headers: [
