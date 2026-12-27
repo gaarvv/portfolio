@@ -1,6 +1,6 @@
 /**
  * Runs a callback once the page has finished loading and the browser has a
- * moment to spare, so work that can wait (the 3D scenes, the demo videos)
+ * moment to spare, so work that can wait (fetching the demo videos)
  * doesn't hold up the first screen. On a slow connection it runs after
  * `latest` milliseconds at most, loaded or not. Returns a function that
  * cancels it.

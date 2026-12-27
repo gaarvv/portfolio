@@ -1,13 +1,10 @@
 import { Fragment, type CSSProperties } from "react";
 import { enquiryHref, hero, site } from "@/content";
 
-/**
- * The first screen: who Garv is, and a way to the work, beside the page's
- * pillar of light (see PageLight).
- */
+/** The first screen: who Garv is, and a way to the work. */
 export function Hero() {
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title" data-light>
+    <section id="top" className="hero" aria-labelledby="hero-title">
       <header className="header">
         <a className="header__name" href="#top">
           {site.name}
@@ -21,7 +18,7 @@ export function Hero() {
         </a>
       </header>
 
-      {/* Room for the light: above the words on phones, beside them on wide screens. */}
+      {/* Room beside the words on wide screens, above them on phones. */}
       <div className="hero__art" aria-hidden="true" />
 
       <div className="hero__copy">

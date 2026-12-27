@@ -19,7 +19,7 @@ const posters: Record<Project["id"], StaticImageData> = { offerava, codesage, cr
 export function Work() {
   return (
     <div id="work">
-      <section className="work" aria-labelledby="work-title" data-light>
+      <section className="work" aria-labelledby="work-title">
         <div className="work__head">
           <h2 id="work-title" className="work__title">
             {work.title}
@@ -58,7 +58,7 @@ export function Work() {
 function Marketplace() {
   const { title, before, after, note } = marketplace.chart;
   return (
-    <section className="project project--dark" aria-labelledby="marketplace" data-light>
+    <section className="project project--dark" aria-labelledby="marketplace">
       <h2 id="marketplace" className="project__name">
         {marketplace.name}
       </h2>

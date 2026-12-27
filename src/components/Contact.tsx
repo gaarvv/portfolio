@@ -4,7 +4,7 @@ import { CopyEmail } from "@/components/CopyEmail";
 export function Contact() {
   const [user, domain] = site.email.split("@");
   return (
-    <footer id="contact" className="contact" aria-labelledby="contact-title" data-light>
+    <footer id="contact" className="contact" aria-labelledby="contact-title">
       <h2 id="contact-title" className="contact__title">
         {contact.title}
       </h2>

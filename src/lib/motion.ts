@@ -1,7 +1,7 @@
 /**
- * Whether the page's 3D scenes are paused. One setting for the whole page,
- * so the hero's control stops every scene at once, and it is remembered for
- * the next visit. Until someone chooses, it follows the system's
+ * Whether the page's motion (the project demos) is paused. One setting for
+ * the whole page, so one control stops everything at once, and it is
+ * remembered for the next visit. Until someone chooses, it follows the system's
  * reduced-motion setting.
  */
 const KEY = "motion";
