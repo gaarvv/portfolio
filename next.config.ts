@@ -14,6 +14,11 @@ import type { NextConfig } from "next";
  *   browser cache and a long CDN cache that revalidates in the background.
  */
 const nextConfig: NextConfig = {
+  experimental: {
+    // The stylesheet is small (about 4 KB compressed), so it comes inside the
+    // page: the first paint needn't wait on a second request for it.
+    inlineCss: true,
+  },
   images: {
     // The posters are screenshots with small text, so they get a higher quality than the default 75.
     qualities: [75, 90],

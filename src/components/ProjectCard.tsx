@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image, { type StaticImageData } from "next/image";
 import type { Project } from "@/content";
 import { isStill, watchStill } from "@/lib/motion";
+import { whenSettled } from "@/lib/settled";
 
 type Props = {
   project: Project;
@@ -23,11 +24,12 @@ const host = (url: string) => new URL(url).host;
  * which covers the whole card. The code link sits above that cover.
  *
  * The demo starts from the beginning as soon as a quarter of it scrolls into
- * view, and stops when it leaves. It is fetched a little before that, so it
- * starts at once. With motion paused or reduced, or when the browser asks to
- * save data, it plays only while a mouse is over the card or the card has
- * keyboard focus. Until a demo has frames to show, and wherever video can't
- * play, the poster stays: it is the demo's first frame.
+ * view, and stops when it leaves. Once the page has loaded, it is fetched a
+ * little before that, so it starts at once, unless the connection is slow.
+ * With motion paused or reduced, or when the browser asks to save data, it
+ * plays only while a mouse is over the card or the card has keyboard focus.
+ * Until a demo has frames to show, and wherever video can't play, the poster
+ * stays: it is the demo's first frame.
  */
 export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
   const card = useRef<HTMLElement>(null);
@@ -41,7 +43,10 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
     if (!el || !frame || !clip) return;
 
     const hover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const saveData = Boolean(connection?.saveData);
+    // On a slow connection, the demo isn't fetched ahead of time: it would compete with what's on screen.
+    const slow = /2g|3g/.test(connection?.effectiveType ?? "");
     let inView = false;
     let pointed = false;
 
@@ -82,14 +87,15 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
     el.addEventListener("focusin", enter);
     el.addEventListener("focusout", focusOut);
 
-    // Fetch the demo while it is still a little way off, so it can start at once.
+    // Fetch the demo while it is still a little way off, so it can start at once,
+    // but not before the page has loaded: the first screen comes first.
     const near = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !saveData) clip.preload = "auto";
+        if (entry.isIntersecting && !saveData && !slow) clip.preload = "auto";
       },
       { rootMargin: "800px 0px" },
     );
-    near.observe(frame);
+    const cancelNear = whenSettled(() => near.observe(frame));
     // Play once a quarter of it is in view. Out of view entirely, it rewinds.
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -103,6 +109,7 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
     const stopWatching = watchStill(update);
 
     return () => {
+      cancelNear();
       near.disconnect();
       seen.disconnect();
       stopWatching();

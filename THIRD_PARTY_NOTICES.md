@@ -9,7 +9,7 @@ Both are licensed under the SIL Open Font License 1.1.
 
 ## React Bits
 
-The hero's light, `src/components/bits/LightPillar.tsx` and `LightPillar.css`, is Light Pillar from [React Bits](https://reactbits.dev) by David Haz, copied from https://reactbits.dev/r/LightPillar-TS-CSS.json and used as published, as part of this website. Its licence, from https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md:
+The hero's light, `src/components/bits/LightPillar.tsx`, `LightPillar.css` and `light-pillar/`, is Light Pillar from [React Bits](https://reactbits.dev) by David Haz, copied from https://reactbits.dev/r/LightPillar-TS-CSS.json and used as part of this website. Its props, shaders and drawing are as published. It was changed to draw in a Web Worker where the browser can, to compile its shaders without holding up the page, and not to start where WebGL would run only in software. Its licence, from https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md:
 
 ```text
 MIT + Commons Clause License Condition v1.0

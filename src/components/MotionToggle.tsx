@@ -4,9 +4,9 @@ import { useSyncExternalStore } from "react";
 import { isStill, setStill, watchStill } from "@/lib/motion";
 
 /**
- * Pauses everything on the page that moves by itself, the 3D scenes and the
- * project demos, and is remembered for the next visit (see lib/motion). On
- * phones the header's copy is just the icon; screen readers still hear it.
+ * Pauses everything on the page that moves by itself (the hero's light, the
+ * terrain and the project demos), and is remembered for the next visit (see
+ * lib/motion). It sits beside the projects.
  */
 export function MotionToggle({ className = "" }: { className?: string }) {
   const still = useSyncExternalStore(watchStill, isStill, () => false);

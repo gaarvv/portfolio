@@ -1,6 +1,5 @@
 import { Fragment, type CSSProperties } from "react";
 import { HeroLight } from "@/components/HeroLight";
-import { MotionToggle } from "@/components/MotionToggle";
 import { enquiryHref, hero, site } from "@/content";
 
 /**
@@ -20,7 +19,6 @@ export function Hero() {
           <a href="#work">Work</a>
           <a href="#about">About</a>
         </nav>
-        <MotionToggle className="header__motion" />
         <a className="button button--small header__cta" href={enquiryHref}>
           Email me
         </a>

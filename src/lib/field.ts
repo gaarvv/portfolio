@@ -8,7 +8,9 @@
  *
  * Every particle is placed by the vertex shader, so the CPU only keeps time.
  * Under text the light dims, so the words stay easy to read. With reduced
- * motion, or once paused, it draws one still frame.
+ * motion, or once paused, it draws one still frame. The shader compiles in
+ * the background where the browser can, and the terrain rises in once it's
+ * ready, so building it never holds up the page.
  */
 /** Everything is in CSS pixels, measured from the canvas's top left corner. */
 export type Point = { x: number; y: number };
@@ -150,6 +152,8 @@ export function createField(
     depth: false,
     stencil: false,
     powerPreference: "low-power",
+    // Not where the browser would draw it in software, on the processor: it would be slow there.
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return null;
 
@@ -167,9 +171,10 @@ export function createField(
     gl.attachShader(program, shader);
     gl.deleteShader(shader);
   }
+  // The grid's attribute always sits at 0, so nothing has to wait for the link to find it.
+  gl.bindAttribLocation(program, 0, "a");
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
 
   // The grid: a column and a row for each particle, each column nudged a little so the rows don't shimmer.
   const columns = small ? 300 : 560;
@@ -187,28 +192,33 @@ export function createField(
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, "a");
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
 
-  const at = (name: string) => gl.getUniformLocation(program, name);
-  const u = {
-    size: at("size"),
-    density: at("density"),
-    time: at("time"),
-    lamp: at("lamp"),
-    calm: at("calm"),
-    calmCount: at("calmCount"),
-    taper: at("taper"),
-    horizon: at("horizon"),
-    rise: at("rise"),
-    wave: at("wave"),
+  const names = ["size", "density", "time", "lamp", "calm", "calmCount", "taper", "horizon", "rise", "wave"] as const;
+  type Uniforms = Record<(typeof names)[number], WebGLUniformLocation | null>;
+  let uniforms: Uniforms | null = null;
+  /** Set if the program failed to link: the scene gives up, as if the context were lost. */
+  let broken = false;
+  /** The uniforms, once the program has linked; until then, null. */
+  const ready = (): Uniforms | null => {
+    if (uniforms || broken) return uniforms;
+    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return null;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      broken = true;
+      options.onLost();
+      return null;
+    }
+    gl.useProgram(program);
+    const at = (name: string) => gl.getUniformLocation(program, name);
+    uniforms = Object.fromEntries(names.map((name) => [name, at(name)])) as Uniforms;
+    gl.uniform1f(at("exposure"), options.exposure);
+    gl.uniform3fv(at("low"), rgb(options.inks.low));
+    gl.uniform3fv(at("mid"), rgb(options.inks.mid));
+    gl.uniform3fv(at("high"), rgb(options.inks.high));
+    return uniforms;
   };
-  gl.uniform1f(at("exposure"), options.exposure);
-  gl.uniform3fv(at("low"), rgb(options.inks.low));
-  gl.uniform3fv(at("mid"), rgb(options.inks.mid));
-  gl.uniform3fv(at("high"), rgb(options.inks.high));
   const ground = rgb(options.inks.ground);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
@@ -243,6 +253,9 @@ export function createField(
 
   const draw = (now: number, step: number): boolean => {
     if (gone || !layout) return false;
+    const u = ready();
+    // Not linked yet: ask for another frame to check again.
+    if (!u) return !broken;
     const { width, height } = layout;
     let moving = false;
 

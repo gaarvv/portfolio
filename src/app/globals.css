@@ -283,14 +283,6 @@ img {
   cursor: pointer;
 }
 
-.header__motion {
-  margin-left: auto;
-}
-
-.header__motion + .header__cta {
-  margin-left: 0;
-}
-
 /* It only works with scripts. */
 html:not(.js) .motion {
   display: none;
@@ -310,22 +302,6 @@ html:not(.js) .motion {
 @media (hover: hover) {
   .motion:hover .motion__label {
     text-decoration-color: currentColor;
-  }
-}
-
-/* In the header, phones show just the icon; the words stay for screen readers. */
-@media (max-width: 39.99rem) {
-  .header {
-    gap: 1rem;
-  }
-
-  .header__motion .motion__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -629,77 +605,119 @@ html:not(.js) .motion {
   }
 }
 
-/* The rail: on screens wide and tall enough to show a whole card, with motion
-   allowed, the section pins and the cards slide past sideways as the page
-   scrolls (see ProjectRail). Its height is the distance the cards travel,
-   plus one screen to watch them in. Narrower screens need more height,
-   because there the words beside each demo wrap onto more lines. */
+/* The rail: the section pins and the cards slide past sideways as the page
+   scrolls, one to a screen (see ProjectRail). It runs only with motion
+   allowed and where every card fits the screen whole; ProjectRail checks that
+   and marks the rail data-on. Elsewhere, and without scripts, the cards stay
+   in the grid. The rail's height is one screen to watch the cards in, plus
+   the distance they travel, times --pace. */
 .rail__progress {
   display: none;
 }
 
-@media (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference),
-  (min-width: 80rem) and (min-height: 37.5rem) and (prefers-reduced-motion: no-preference) {
-  .js .rail {
+.rail[data-on] {
+  --card: min(86vw, 40rem);
+  --gap: 0.875rem;
+  --edge: var(--gutter);
+  /* On phones the cards are narrow, so each takes a longer scroll, and a flick doesn't fly past them. */
+  --pace: 1.6;
+  height: calc(100svh + (var(--count) * var(--card) + (var(--count) - 1) * var(--gap) + 2 * var(--edge) - 100vw) * var(--pace));
+  margin-inline: calc(-1 * var(--edge));
+}
+
+.rail[data-on] .rail__stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: center;
+  height: 100svh;
+  overflow: clip;
+}
+
+.rail[data-on] .rail__track {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding-inline: var(--edge);
+  will-change: transform;
+}
+
+.rail[data-on] .card {
+  flex: none;
+  width: var(--card);
+  grid-column: auto;
+}
+
+.rail[data-on] .card .card__media {
+  order: 0;
+}
+
+/* How far along the rail you are. */
+.rail[data-on] .rail__progress {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(1.5rem, 4vh, 3rem);
+  left: var(--edge);
+  display: block;
+  height: 2px;
+  background: var(--hair);
+}
+
+.rail[data-on] .rail__progress span {
+  display: block;
+  height: 100%;
+  background: var(--pearl);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Phones and narrow screens: the words under each demo, set a little tighter so a card fits the screen. */
+@media (max-width: 63.99rem) {
+  .rail[data-on] .card {
+    grid-template-columns: none;
+    gap: 0.875rem;
+  }
+
+  .rail[data-on] .card__body {
+    gap: 0.375rem;
+  }
+
+  .rail[data-on] .card__name {
+    font-size: clamp(2rem, 8.5vw, 3rem);
+  }
+
+  .rail[data-on] :is(.card__what, .card__meta) {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .rail[data-on] .card__meta {
+    column-gap: 1.25rem;
+  }
+
+  .rail[data-on] .card__stack {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Wide screens: the words beside each demo. */
+@media (min-width: 64rem) {
+  .rail[data-on] {
     --card: min(86vw, 92rem, (100svh - 4.5rem) * 2.3);
     --gap: clamp(3rem, 7vw, 8rem);
     --edge: max(var(--gutter), (100vw - 100rem) / 2);
-    height: calc(100svh + var(--count) * var(--card) + (var(--count) - 1) * var(--gap) + 2 * var(--edge) - 100vw);
-    margin-inline: calc(-1 * var(--edge));
+    --pace: 1;
   }
 
-  .js .rail__stage {
-    position: sticky;
-    top: 0;
-    display: grid;
-    align-content: center;
-    height: 100svh;
-    overflow: clip;
-  }
-
-  .js .rail__track {
-    position: relative;
-    display: flex;
-    gap: var(--gap);
-    width: max-content;
-    padding-inline: var(--edge);
-    will-change: transform;
-  }
-
-  .js .rail .card {
-    flex: none;
-    width: var(--card);
-    grid-column: auto;
+  .rail[data-on] .card {
     grid-template-columns: minmax(0, 9fr) minmax(0, 4fr);
     align-items: end;
     column-gap: clamp(2rem, 4vw, 4.5rem);
   }
 
-  .js .rail .card .card__media {
-    order: 0;
-  }
-
-  .js .rail .card__name {
+  .rail[data-on] .card__name {
     font-size: clamp(3rem, 5.4vw, 5.5rem);
-  }
-
-  /* How far along the rail you are. */
-  .js .rail__progress {
-    position: absolute;
-    right: var(--edge);
-    bottom: clamp(1.5rem, 4vh, 3rem);
-    left: var(--edge);
-    display: block;
-    height: 2px;
-    background: var(--hair);
-  }
-
-  .js .rail__progress span {
-    display: block;
-    height: 100%;
-    background: var(--pearl);
-    transform: scaleX(0);
-    transform-origin: left;
   }
 }
 
@@ -951,10 +969,12 @@ html:not(.js) .motion {
 
 /* ---------------------------------------------------------------- Entrance */
 
-/* The page's one entrance: the headline settles in word by word while the
-   symbol gathers, then the lead and the actions. Plain CSS, so the words are in the page from
-   the start and show without scripts. Skipped for anyone who paused the
-   motion on an earlier visit: the layout's first script marks that `still`. */
+/* The page's one entrance: the headline comes into focus word by word, then
+   the lead and the actions rise in, and the light sweeps in behind them. The
+   headline is on screen, faint and soft, from the very first paint, so it
+   never waits on the animation to be seen. Plain CSS, so the words are in the
+   page from the start and show without scripts. Skipped for anyone who paused
+   the motion on an earlier visit: the layout's first script marks that `still`. */
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.still) .hero h1 .word {
     display: inline-block;
@@ -972,7 +992,7 @@ html:not(.js) .motion {
 
 @keyframes settle {
   from {
-    opacity: 0;
+    opacity: 0.3;
     filter: blur(8px);
     transform: translateY(0.3em);
   }
