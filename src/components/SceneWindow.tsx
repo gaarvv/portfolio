@@ -5,7 +5,7 @@ import { createField, type Point } from "@/lib/field";
 import { isStill, watchStill } from "@/lib/motion";
 
 /**
- * The particle terrain behind a dark section, without the hero's symbol. Put
+ * The particle terrain behind a dark section (see lib/field). Put
  * it first inside a section with `position: relative`, and mark the blocks of
  * text with `data-calm` so the terrain dims under them.
  *
@@ -62,7 +62,7 @@ export function SceneWindow({ exposure = 1 }: { exposure?: number }) {
     section.addEventListener("pointermove", follow);
     section.addEventListener("pointerleave", leave);
     section.addEventListener("pointerdown", tap);
-    // The hero's control pauses this scene too.
+    // The motion control pauses this scene too.
     const stopWatching = watchStill((value) => field.setStill(value));
 
     return () => {

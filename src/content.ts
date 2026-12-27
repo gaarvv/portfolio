@@ -33,8 +33,8 @@ export const hero = {
 
 export const work = {
   title: "Built, shipped, live.",
-  hintHover: "Hover over one to watch it run. Click to open it.",
-  hintTouch: "Each one plays as you scroll. Tap to open it.",
+  hintHover: "Each demo plays as it comes into view. Click a project to open it.",
+  hintTouch: "Each demo plays as it comes into view. Tap a project to open it.",
 };
 
 export type Project = {

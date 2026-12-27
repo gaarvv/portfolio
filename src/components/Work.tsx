@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { StaticImageData } from "next/image";
+import { MotionToggle } from "@/components/MotionToggle";
 import { ProjectCard } from "@/components/ProjectCard";
+import { ProjectRail } from "@/components/ProjectRail";
 import { SceneWindow } from "@/components/SceneWindow";
 import { marketplace, projects, type Project, work } from "@/content";
 import offerava from "@/assets/work/offerava.jpg";
@@ -23,27 +25,31 @@ export function Work() {
           <h2 id="work-title" className="work__title">
             {work.title}
           </h2>
-          <p className="work__hint">
-            <span className="work__hint--hover">{work.hintHover}</span>
-            <span className="work__hint--touch">{work.hintTouch}</span>
-          </p>
+          <div className="work__aside">
+            <p className="work__hint">
+              <span className="work__hint--hover">{work.hintHover}</span>
+              <span className="work__hint--touch">{work.hintTouch}</span>
+            </p>
+            {/* The demos play by themselves, so they can be paused right here. */}
+            <MotionToggle className="work__motion" />
+          </div>
         </div>
-        <div className="work__grid">
+        <ProjectRail>
           {projects.map((project, i) => {
-            // The first and last take the full width, so the two between share a row.
-            const wide = i === 0 || i === projects.length - 1;
+            // In the grid, the first and last take the full width, so the two between share a row.
+            // On the rail every demo is about 57vw wide.
             return (
               <ProjectCard
                 key={project.id}
                 project={project}
                 poster={posters[project.id]}
                 video={`/work/${project.id}.webm`}
-                wide={wide}
-                sizes={wide ? "(min-width: 56rem) 62vw, 92vw" : "(min-width: 56rem) 46vw, 92vw"}
+                wide={i === 0 || i === projects.length - 1}
+                sizes="(min-width: 56rem) 62vw, 92vw"
               />
             );
           })}
-        </div>
+        </ProjectRail>
       </section>
       <Marketplace />
     </div>

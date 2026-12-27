@@ -19,22 +19,26 @@ type Props = {
 const host = (url: string) => new URL(url).host;
 
 /**
- * One project: its poster, a demo that plays on hover, and a link to the live
- * site that covers the whole card. The code link sits above that cover.
+ * One project: its poster, a demo of the live site, and a link to that site
+ * which covers the whole card. The code link sits above that cover.
  *
- * With a mouse, the demo plays while the pointer is over the card or the card
- * has keyboard focus. On touch screens it plays while the card is in view,
- * unless motion is paused or reduced. Until a demo has frames to show, and
- * wherever video can't play, the poster stays.
+ * The demo starts from the beginning as soon as a quarter of it scrolls into
+ * view, and stops when it leaves. It is fetched a little before that, so it
+ * starts at once. With motion paused or reduced, or when the browser asks to
+ * save data, it plays only while a mouse is over the card or the card has
+ * keyboard focus. Until a demo has frames to show, and wherever video can't
+ * play, the poster stays: it is the demo's first frame.
  */
 export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
   const card = useRef<HTMLElement>(null);
+  const media = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const el = card.current;
+    const frame = media.current;
     const clip = player.current;
-    if (!el || !clip) return;
+    if (!el || !frame || !clip) return;
 
     const hover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
@@ -48,16 +52,16 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
         // Autoplay can be refused, or the format unsupported. The poster stays.
       });
     };
-    const stop = () => {
+    const update = () => {
+      const want = (inView && !isStill() && !saveData) || (hover && pointed);
+      if (want) play();
+      else clip.pause();
+    };
+    /** Back to the first frame, which is the poster, so the next showing begins at the start. */
+    const rewind = () => {
       clip.pause();
       el.removeAttribute("data-playing");
-      // Back to the start, so the poster and the first frame match next time.
       if (clip.readyState > 0) clip.currentTime = 0;
-    };
-    const update = () => {
-      const want = hover ? pointed : inView && !isStill() && !saveData;
-      if (want) play();
-      else stop();
     };
     const showing = () => el.setAttribute("data-playing", "");
     clip.addEventListener("playing", showing);
@@ -78,21 +82,29 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
     el.addEventListener("focusin", enter);
     el.addEventListener("focusout", focusOut);
 
-    // Near the screen, a mouse user is likely to hover, so the demo starts loading.
-    // On touch screens, most of the card must be in view to play.
-    const watch = new IntersectionObserver(
+    // Fetch the demo while it is still a little way off, so it can start at once.
+    const near = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.isIntersecting;
-        if (hover && inView && !saveData) clip.preload = "auto";
-        if (!hover) update();
+        if (entry.isIntersecting && !saveData) clip.preload = "auto";
       },
-      hover ? { rootMargin: "300px 0px" } : { threshold: 0.6 },
+      { rootMargin: "800px 0px" },
     );
-    watch.observe(el);
+    near.observe(frame);
+    // Play once a quarter of it is in view. Out of view entirely, it rewinds.
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.intersectionRatio >= 0.25;
+        if (!entry.isIntersecting) rewind();
+        update();
+      },
+      { threshold: [0, 0.25] },
+    );
+    seen.observe(frame);
     const stopWatching = watchStill(update);
 
     return () => {
-      watch.disconnect();
+      near.disconnect();
+      seen.disconnect();
       stopWatching();
       clip.removeEventListener("playing", showing);
       el.removeEventListener("pointerenter", enter);
@@ -104,15 +116,16 @@ export function ProjectCard({ project, poster, video, sizes, wide }: Props) {
   }, []);
 
   const { id, name, kind, what, built, stack, url, repo, alt } = project;
+  const nameId = `${id}-name`;
   return (
-    <article ref={card} className={wide ? "card card--wide" : "card"} aria-labelledby={`${id}-name`}>
-      <div className="card__media">
+    <article ref={card} className={wide ? "card card--wide" : "card"} aria-labelledby={nameId}>
+      <div ref={media} className="card__media">
         <Image src={poster} alt={alt} sizes={sizes} quality={90} placeholder="blur" />
         <video ref={player} src={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
       </div>
       <div className="card__body">
         <p className="card__kind">{kind}</p>
-        <h3 id={`${id}-name`} className="card__name">
+        <h3 id={nameId} className="card__name">
           <a className="card__link" href={url} target="_blank" rel="noopener">
             {name}
             <span className="visually-hidden">, opens the live site in a new tab</span>
