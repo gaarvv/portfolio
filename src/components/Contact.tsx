@@ -1,27 +1,25 @@
 import { contact, enquiryHref, site } from "@/content";
 import { CopyEmail } from "@/components/CopyEmail";
-import { SceneWindow } from "@/components/SceneWindow";
 
 export function Contact() {
   const [user, domain] = site.email.split("@");
   return (
-    <footer id="contact" className="contact" aria-labelledby="contact-title">
-      <SceneWindow />
+    <footer id="contact" className="contact" aria-labelledby="contact-title" data-light>
       <h2 id="contact-title" className="contact__title">
         {contact.title}
       </h2>
-      <p className="contact__lead" data-calm>{contact.lead}</p>
-      <a className="contact__email" href={enquiryHref} data-calm>
+      <p className="contact__lead">{contact.lead}</p>
+      <a className="contact__email" href={enquiryHref}>
         {user}
         <wbr />@{domain}
       </a>
-      <div className="contact__actions" data-calm>
+      <div className="contact__actions">
         <a className="button button--solid" href={enquiryHref}>
           Email me
         </a>
         <CopyEmail />
       </div>
-      <div className="contact__base" data-calm>
+      <div className="contact__base">
         <ul className="contact__links">
           {site.links.map((link) => (
             <li key={link.href}>

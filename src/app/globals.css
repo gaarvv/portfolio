@@ -175,14 +175,83 @@ img {
 
 /* -------------------------------------------------------------------- Hero */
 
+/* The page's light (see PageLight): fixed behind every section, so it stays
+   with you down the page. It sits under the content and over the page's
+   black, which the body's background paints. As tall as the screen gets when
+   a phone's toolbars hide, so it doesn't resize as they come and go. */
+.light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+/* Where the light stands behind each section, as a share of the screen's
+   width from the left, and how bright it is there (see PageLight). On phones
+   it can't stand clear of the words, so past the hero it dims instead.
+   Words that do cross it keep a soft dark halo, a text scrim that can't be
+   seen against the black. */
+[data-light] {
+  --light-x: 0.5;
+  --light-power: 0.3;
+  text-shadow:
+    0 0 1.5rem rgb(5 6 10 / 0.6),
+    0 0 0.375rem rgb(5 6 10 / 0.45);
+}
+
+.hero {
+  --light-power: 1;
+}
+
+.contact {
+  --light-power: 0.42;
+}
+
+/* On a light face the halo would only smudge the words. */
+.button--solid,
+.button:hover {
+  text-shadow: none;
+}
+
+@media (min-width: 56rem) and (min-aspect-ratio: 1/1), (min-width: 40rem) and (max-height: 30rem) {
+  .hero {
+    --light-x: 0.74;
+  }
+
+  .work {
+    --light-x: 0.3;
+    --light-power: 0.75;
+  }
+
+  .project--dark {
+    --light-x: 0.5;
+    --light-power: 0.5;
+  }
+
+  .about {
+    --light-x: 0.06;
+    --light-power: 0.55;
+  }
+
+  .contact {
+    --light-x: 0.92;
+    --light-power: 0.9;
+  }
+}
+
 .hero {
   position: relative;
+  /* So the shades below stay over the light and under the words. */
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto minmax(15rem, 1fr) auto;
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--black);
   color: var(--pearl);
 }
 
@@ -192,19 +261,11 @@ img {
   position: relative;
 }
 
-/* The light (see HeroLight), behind everything in the hero. It's a stacking
-   context of its own, so the shade below stays under the header. */
-.hero__light {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-}
-
 /* A shade under the header, so its links stay readable over the light. */
-.hero__light::before {
+.hero::before {
   content: "";
   position: absolute;
-  z-index: 1;
+  z-index: -1;
   inset: 0 0 auto;
   height: 10rem;
   background: linear-gradient(rgb(5 6 10 / 0.94) 35%, rgb(5 6 10 / 0));
@@ -212,27 +273,23 @@ img {
 }
 
 /* A scrim under the words, so they stay readable over the light. */
-.hero__light::after {
+.hero::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
   background: linear-gradient(to top, rgb(5 6 10 / 0.94), rgb(5 6 10 / 0.7) 42%, rgb(5 6 10 / 0) 68%);
   pointer-events: none;
 }
 
 @media (min-width: 56rem) and (min-aspect-ratio: 1/1), (min-width: 40rem) and (max-height: 30rem) {
-  .hero__light::before {
+  .hero::before {
     background: linear-gradient(rgb(5 6 10 / 0.7), rgb(5 6 10 / 0));
   }
 
-  /* Kept right of the words, fading in from its left edge rather than starting at a line. */
-  .hero__light {
-    left: 34%;
-    mask-image: linear-gradient(to right, transparent, #000 26%);
-  }
-
-  .hero__light::after {
-    background: linear-gradient(to right, rgb(5 6 10 / 0.9), rgb(5 6 10 / 0) 24%);
+  /* The light stands right of the words; this keeps their side dark. */
+  .hero::after {
+    background: linear-gradient(to right, rgb(5 6 10 / 0.9), rgb(5 6 10 / 0.6) 32%, rgb(5 6 10 / 0) 52%);
   }
 }
 
@@ -724,7 +781,6 @@ html:not(.js) .motion {
 .project--dark {
   display: grid;
   gap: 1.25rem;
-  background: var(--black);
   color: var(--pearl);
 }
 
@@ -847,7 +903,8 @@ html:not(.js) .motion {
   display: grid;
   gap: 2.5rem;
   border-block: 1px solid var(--hair);
-  background: var(--panel);
+  /* The panel colour, thin enough for the light to show through. */
+  background: rgb(11 13 21 / 0.6);
 }
 
 .about__title {
@@ -886,7 +943,6 @@ html:not(.js) .motion {
 /* ----------------------------------------------------------------- Contact */
 
 .contact {
-  background: var(--black);
   color: var(--pearl);
   padding-bottom: max(2rem, env(safe-area-inset-bottom));
 }
@@ -922,8 +978,7 @@ html:not(.js) .motion {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 3rem;
   margin-top: clamp(3rem, 6vw, 6rem);
   padding-top: 1.25rem;
   border-top: 1px solid var(--hair);
@@ -939,32 +994,6 @@ html:not(.js) .motion {
 .contact__links a {
   display: inline-block;
   padding-block: 0.625rem;
-}
-
-/* ---------------------------------------------------------------- 3D scene */
-
-/* Behind the marketplace and the contact section. Hidden until it has drawn,
-   so without WebGL the section is plain black. */
-.scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  visibility: hidden;
-}
-
-.scene[data-ready] {
-  visibility: visible;
-}
-
-.project--dark,
-.contact {
-  position: relative;
-}
-
-.project--dark > :not(.scene),
-.contact > :not(.scene) {
-  position: relative;
 }
 
 /* ---------------------------------------------------------------- Entrance */

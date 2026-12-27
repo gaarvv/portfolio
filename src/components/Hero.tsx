@@ -1,16 +1,13 @@
 import { Fragment, type CSSProperties } from "react";
-import { HeroLight } from "@/components/HeroLight";
 import { enquiryHref, hero, site } from "@/content";
 
 /**
- * The first screen: who Garv is, and a way to the work, beside a pillar of
- * light (see HeroLight).
+ * The first screen: who Garv is, and a way to the work, beside the page's
+ * pillar of light (see PageLight).
  */
 export function Hero() {
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title">
-      <HeroLight />
-
+    <section id="top" className="hero" aria-labelledby="hero-title" data-light>
       <header className="header">
         <a className="header__name" href="#top">
           {site.name}

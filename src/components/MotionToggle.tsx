@@ -4,8 +4,8 @@ import { useSyncExternalStore } from "react";
 import { isStill, setStill, watchStill } from "@/lib/motion";
 
 /**
- * Pauses everything on the page that moves by itself (the hero's light, the
- * terrain and the project demos), and is remembered for the next visit (see
+ * Pauses everything on the page that moves by itself (the light behind the
+ * page and the project demos), and is remembered for the next visit (see
  * lib/motion). It sits beside the projects.
  */
 export function MotionToggle({ className = "" }: { className?: string }) {

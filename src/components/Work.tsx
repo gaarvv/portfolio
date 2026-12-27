@@ -3,7 +3,6 @@ import type { StaticImageData } from "next/image";
 import { MotionToggle } from "@/components/MotionToggle";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectRail } from "@/components/ProjectRail";
-import { SceneWindow } from "@/components/SceneWindow";
 import { marketplace, projects, type Project, work } from "@/content";
 import offerava from "@/assets/work/offerava.jpg";
 import codesage from "@/assets/work/codesage.jpg";
@@ -20,7 +19,7 @@ const posters: Record<Project["id"], StaticImageData> = { offerava, codesage, cr
 export function Work() {
   return (
     <div id="work">
-      <section className="work" aria-labelledby="work-title">
+      <section className="work" aria-labelledby="work-title" data-light>
         <div className="work__head">
           <h2 id="work-title" className="work__title">
             {work.title}
@@ -59,12 +58,11 @@ export function Work() {
 function Marketplace() {
   const { title, before, after, note } = marketplace.chart;
   return (
-    <section className="project project--dark" aria-labelledby="marketplace">
-      <SceneWindow exposure={0.85} />
+    <section className="project project--dark" aria-labelledby="marketplace" data-light>
       <h2 id="marketplace" className="project__name">
         {marketplace.name}
       </h2>
-      <figure className="timing" data-calm>
+      <figure className="timing">
         <figcaption className="timing__title">{title}</figcaption>
         <dl>
           {[before, after].map((row) => (
@@ -77,7 +75,7 @@ function Marketplace() {
         </dl>
         <p className="timing__note">{note}</p>
       </figure>
-      <div className="project__text" data-calm>
+      <div className="project__text">
         <p className="project__status">{marketplace.status}</p>
         <p>{marketplace.what}</p>
         {marketplace.more.map((line) => (

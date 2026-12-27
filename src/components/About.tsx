@@ -2,7 +2,7 @@ import { about, site } from "@/content";
 
 export function About() {
   return (
-    <section id="about" className="about" aria-labelledby="about-title">
+    <section id="about" className="about" aria-labelledby="about-title" data-light>
       <h2 id="about-title" className="about__title">
         {about.title}
       </h2>

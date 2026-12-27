@@ -2,7 +2,8 @@
  * LightPillar, from React Bits (https://reactbits.dev/r/LightPillar-TS-CSS.json). Its props,
  * shaders and drawing are as published. Changed: it draws in a Web Worker where the browser
  * can (light-pillar/worker.ts) and on the page where it can't (light-pillar/engine.ts), and
- * not at all where WebGL2 would run only in software.
+ * not at all where WebGL2 would run only in software. Added: `x` and `power`, which move and
+ * dim it with a glide, and `scrollRush`, which spins it faster while the page scrolls.
  * Copyright (c) 2026 David Haz. MIT + Commons Clause License Condition v1.0:
  * see THIRD_PARTY_NOTICES.md for the full licence.
  */
@@ -38,6 +39,12 @@ export interface LightPillarProps {
   resolution?: number;
   lightMode?: boolean;
   paused?: boolean;
+  /** Where the pillar stands, as a share of the width from the left. Changes glide. */
+  x?: number;
+  /** Brightness from 0 to 1. Changes fade. */
+  power?: number;
+  /** Turn faster for a moment while the page scrolls. */
+  scrollRush?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -98,6 +105,9 @@ const LightPillar = ({
   resolution,
   lightMode = false,
   paused = false,
+  x = 0.5,
+  power = 1,
+  scrollRush = false,
   className = '',
   style
 }: LightPillarProps) => {
@@ -124,7 +134,9 @@ const LightPillar = ({
     intro,
     scale: clamp(resolution ?? QUALITY[quality] ?? QUALITY.high, MIN_SCALE, 2),
     lightMode,
-    paused
+    paused,
+    x: clamp(x, -0.5, 1.5),
+    power: clamp(power, 0, 1)
   };
 
   /** The settings as the renderer takes them: colours as numbers, and the system's motion setting. */
@@ -235,7 +247,26 @@ const LightPillar = ({
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', update);
 
+    // Scrolling spins it: how far the page moved, in screens, once a frame at most.
+    let lastY = window.scrollY;
+    let moved = 0;
+    let tick = 0;
+    const flush = () => {
+      tick = 0;
+      if (moved > 0) send({ type: 'scroll', amount: moved });
+      moved = 0;
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      moved += Math.abs(y - lastY) / Math.max(1, window.innerHeight);
+      lastY = y;
+      if (!tick) tick = requestAnimationFrame(flush);
+    };
+    if (scrollRush) window.addEventListener('scroll', onScroll, { passive: true });
+
     return () => {
+      cancelAnimationFrame(tick);
+      window.removeEventListener('scroll', onScroll);
       gone = true;
       sendRef.current = null;
       resizeObserver.disconnect();

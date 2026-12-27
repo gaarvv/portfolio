@@ -1,7 +1,8 @@
 /*
  * LightPillar's renderer, from React Bits (https://reactbits.dev/r/LightPillar-TS-CSS.json).
  * The shaders and the drawing are as published. Changed: it is apart from the component,
- * so it can draw in a Web Worker (see worker.ts) and the page's main thread stays free;
+ * so it can draw in a Web Worker (see worker.ts) and the page's main thread stays free; it
+ * can be moved across the screen and dimmed (`x`, `power`) and spun by scrolling (`scroll`);
  * its shaders compile without holding anything up (see `begin`); and it doesn't start where
  * the browser would draw it in software (`failIfMajorPerformanceCaveat`).
  * Copyright (c) 2026 David Haz. MIT + Commons Clause License Condition v1.0:
@@ -28,6 +29,10 @@ export interface Settings {
   fade: number;
   intro: boolean;
   scale: number;
+  /** Where the pillar stands, as a share of the width from the left (0.5 is the middle). It glides there. */
+  x: number;
+  /** Its brightness, from 0 to 1. It fades there. */
+  power: number;
   lightMode: boolean;
   paused: boolean;
   /** The system asks for reduced motion. */
@@ -46,7 +51,9 @@ export type Message =
   | { type: 'size'; size: Size }
   | { type: 'pointer'; x: number; y: number; inside: boolean }
   | { type: 'pulse'; x: number; y: number }
-  | { type: 'visible'; visible: boolean };
+  | { type: 'visible'; visible: boolean }
+  /** The page scrolled by `amount` screens. The light turns faster for a moment. */
+  | { type: 'scroll'; amount: number };
 
 export interface Engine {
   send: (message: Message) => void;
@@ -329,6 +336,7 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
     wake: (redraw: boolean) => void;
     show: () => void;
     pulse: (x: number, y: number) => void;
+    rush: (amount: number) => void;
     dispose: () => void;
   }
 
@@ -382,14 +390,19 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
       shift: 0,
       governor: 1,
       slow: 0,
-      quick: 0
+      quick: 0,
+      // Where it stands and how bright it is, gliding towards the settings' x and power.
+      place: (2 * settings.x - 1) * (view.width / view.height),
+      power: settings.power,
+      // Extra turning from scrolling, which fades.
+      rush: 0
     };
     let raf = 0;
     let last = 0;
 
     const axisAt = (x: number, y: number, angle: number) => {
       const aspect = view.width / view.height;
-      const px = ((x / view.width) * 2 - 1) * aspect - state.shift;
+      const px = ((x / view.width) * 2 - 1) * aspect - state.shift - state.place;
       const py = 1 - (y / view.height) * 2;
       return Math.sin(angle) * px + Math.cos(angle) * py;
     };
@@ -418,7 +431,7 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
       gl.uniform2f(m.uRot, Math.cos(angle), Math.sin(angle));
       gl.uniform2f(m.uPillarRot, Math.cos(tilt), Math.sin(tilt));
       gl.uniform2f(m.uWave, Math.sin(s.twist), Math.cos(s.twist));
-      gl.uniform1f(m.uShift, state.shift);
+      gl.uniform1f(m.uShift, state.shift + state.place);
       gl.uniform1f(m.uPillarWidth, width);
       gl.uniform1f(m.uPillarHeight, s.pillarHeight);
       gl.uniform1i(m.uDetail, s.detail);
@@ -446,8 +459,8 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
       gl.uniform2f(c.uView, canvas.width, canvas.height);
       gl.uniform2f(c.uAspect, view.width / view.height, 1);
       gl.uniform2f(c.uPillarRot, Math.cos(tilt), Math.sin(tilt));
-      gl.uniform1f(c.uShift, state.shift);
-      gl.uniform1f(c.uIntensity, s.intensity * (0.15 + 0.85 * rise) * (1 + 0.12 * state.touch));
+      gl.uniform1f(c.uShift, state.shift + state.place);
+      gl.uniform1f(c.uIntensity, s.intensity * state.power * (0.15 + 0.85 * rise) * (1 + 0.12 * state.touch));
       gl.uniform1f(c.uNoiseIntensity, s.noiseIntensity);
       gl.uniform1f(c.uLightMode, s.lightMode ? 1 : 0);
       const vivid = Math.max(chroma(s.topColor), chroma(s.bottomColor));
@@ -486,7 +499,14 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
       if (last) tune((now - last) / 1000);
       last = now;
       const running = !s.paused && !s.reduce && s.rotationSpeed !== 0;
-      if (running) state.clock += dt * 0.96 * s.rotationSpeed;
+      if (running) state.clock += dt * 0.96 * s.rotationSpeed * (1 + state.rush);
+      state.rush = running ? state.rush * Math.exp(-dt * 2.2) : 0;
+
+      // Glide to the place and brightness asked for; held still, go straight there.
+      const placeTarget = (2 * s.x - 1) * (view.width / view.height);
+      const glide = running ? 1 - Math.exp(-dt * 1.6) : 1;
+      state.place += (placeTarget - state.place) * glide;
+      state.power += (s.power - state.power) * glide;
       if (!s.intro || s.reduce) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
 
@@ -509,7 +529,10 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
         state.intro < 1 ||
         pulses.length > 0 ||
         Math.abs(aim * 1.4 - state.spin) > 0.0005 ||
-        Math.abs((engaged ? 1 : 0) - state.touch) > 0.002;
+        Math.abs((engaged ? 1 : 0) - state.touch) > 0.002 ||
+        Math.abs(placeTarget - state.place) > 0.001 ||
+        Math.abs(s.power - state.power) > 0.002 ||
+        state.rush > 0.01;
       if (running || settling) raf = nextFrame(frame);
       else last = 0;
     };
@@ -537,6 +560,12 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
         const tilt = ((s.pillarRotation + state.lean) * Math.PI) / 180;
         pulses.push({ axis: axisAt(x, y, tilt), age: 0 });
         if (pulses.length > 3) pulses.shift();
+        wake();
+      },
+      rush: (amount: number) => {
+        const s = settings;
+        if (s.paused || s.reduce) return;
+        state.rush = Math.min(4, state.rush + amount * 6);
         wake();
       },
       dispose: () => {
@@ -609,6 +638,9 @@ export function startEngine(canvas: HTMLCanvasElement | OffscreenCanvas, initial
           break;
         case 'pulse':
           scene?.pulse(message.x, message.y);
+          break;
+        case 'scroll':
+          scene?.rush(message.amount);
           break;
         case 'visible':
           visible = message.visible;
