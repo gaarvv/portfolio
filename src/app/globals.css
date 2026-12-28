@@ -1182,13 +1182,20 @@ main {
 }
 
 @media (max-width: 47.99em) {
+  /* On phones the whole footer keeps to one edge, so the address has the width it needs. */
+  .footer__inner {
+    padding: 0;
+  }
+
   /* Room above and below for the button that sits on the line. */
   .footer__rule {
     margin: 6.5rem 0 6rem;
   }
 
+  /* Below 370px wide the type shrinks a little, so the address never meets the border. */
   .footer__pills .pill {
-    padding: 0 1.25em;
+    padding: 0 1.5em;
+    font-size: min(var(--size-s), 4.6vw);
   }
 
   .footer__rule .round {
