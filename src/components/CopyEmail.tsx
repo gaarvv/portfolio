@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content";
+import { contact, site } from "@/content";
 
 /** For people whose browser has no mail app set up, where a mailto link does nothing. */
-export function CopyEmail() {
+export function CopyEmail({ className = "" }: { className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<number | undefined>(undefined);
 
@@ -23,8 +23,11 @@ export function CopyEmail() {
 
   return (
     <>
-      <button type="button" className="button" onClick={copy}>
-        {state === "copied" ? "Copied" : state === "failed" ? "Select it above to copy" : "Copy the address"}
+      <button type="button" className={className} onClick={copy} data-magnetic>
+        <span className="pill__fill" aria-hidden="true" />
+        <span className="pill__label" data-magnetic-label>
+          {state === "copied" ? "Copied" : state === "failed" ? "Select it to copy" : contact.copy}
+        </span>
       </button>
       <span className="visually-hidden" role="status">
         {state === "copied" ? "Email address copied" : ""}

@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Code
+
+- **Lenis** 1.3, Copyright (c) 2024 darkroom.engineering, under the MIT License. It smooths the scroll. Licence: `node_modules/lenis/LICENSE`.
+
 ## Typefaces
 
 Both are licensed under the SIL Open Font License 1.1.

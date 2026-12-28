@@ -7,12 +7,16 @@
 
 export const site = {
   name: "Garv Shrivastava",
+  /** The wordmark: "© Built by Garv", which rolls over to the full name on hover. */
+  short: "Garv",
   role: "AI products and B2B platforms",
   email: "garvshrivastava2403@gmail.com",
   /** Prefilled subject line for project emails. */
   enquirySubject: "Project enquiry",
   /** Set to "/Garv_Shrivastava_Resume.pdf" after adding the PDF to /public. It contains a phone number. */
   resumeUrl: null as string | null,
+  /** Garv's time zone, for the clock in the footer. */
+  timeZone: "Asia/Kolkata",
   links: [
     { label: "GitHub", href: "https://github.com/gaarvv" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/gaarvv" },
@@ -25,32 +29,48 @@ export const site = {
 /** The page's one action: an email with the subject already filled in. */
 export const enquiryHref = `mailto:${site.email}?subject=${encodeURIComponent(site.enquirySubject)}`;
 
+export const nav = [
+  { label: "Work", href: "#work" },
+  { label: "About", href: "#about" },
+  { label: "Contact", href: "#contact" },
+];
+
+/** Shown one after another while the page opens, once a visit. */
+export const greetings = ["Hello", "नमस्ते", "Bonjour", "Hola", "Ciao", "Olá", "こんにちは", "Hallo", "Hello"];
+
 export const hero = {
-  title: "I build AI products and B2B platforms, and I ship them.",
-  lead: "By day I build the backend of a B2B marketplace. I’ve also built four products of my own, all live, and I take on freelance and contract work.",
-  cta: "See the work",
+  /** Beside the globe, a phrase a line. */
+  located: ["Located", "in India"],
+  role: ["Freelance", "Software Engineer"],
 };
 
-export const work = {
-  title: "Built, shipped, live.",
-  hintHover: "Each demo plays as it comes into view. Click a project to open it.",
-  hintTouch: "Each demo plays as it comes into view. Tap a project to open it.",
+export const intro = {
+  statement:
+    "I build AI products and B2B platforms, and I ship them. Four of my own are live, and by day I build the backend of a B2B marketplace.",
+  aside:
+    "From the database to the AI model, in Java, Spring Boot, Python and FastAPI. I take on freelance and contract work, on India time.",
+  button: "About me",
 };
 
 export type Project = {
-  /** Used for the heading's id, and to find the poster and video. */
+  /** Used for keys, and to find the poster and video. */
   id: "offerava" | "codesage" | "crochet" | "papermind";
   name: string;
-  /** What it is, in a few words. */
+  /** What it is, in a few words: the right-hand column of the list. */
   kind: string;
   what: string;
-  /** How it was built, for the one product that gets more room. */
-  built?: string;
   stack: string;
   url: string;
   repo: string;
   /** Describes the poster frame, for anyone who can't see it. */
   alt: string;
+  /** The preview's backdrop, picked from the product's own colours. */
+  tint: string;
+};
+
+export const work = {
+  title: "Recent work",
+  more: "More on GitHub",
 };
 
 /** In the order Garv asked for. Offerava leads: it's his own product. */
@@ -60,12 +80,11 @@ export const projects: Project[] = [
     name: "Offerava",
     kind: "My own product",
     what: "Job matching for international students in the US. It scores open tech jobs against your résumé, shows each company’s record of H-\u20601B approvals, and writes a one-page résumé for the job you pick.",
-    built:
-      "I built all of it: scrapers for 10+ job sources, the scoring, the AI writer and the checkout. The résumés are typeset by a TeX interpreter I wrote, which runs in the browser.",
     stack: "Python, FastAPI, PostgreSQL",
     url: "https://offerava.vercel.app",
     repo: "https://github.com/gaarvv/offerava",
     alt: "Offerava’s home page: “On OPT? Apply where H-1Bs get approved.” above a company lookup and stamps showing how many new H-1Bs Amazon, Google, Apple and Meta got approved in fiscal 2026.",
+    tint: "#f3d6df",
   },
   {
     id: "codesage",
@@ -76,6 +95,7 @@ export const projects: Project[] = [
     url: "https://codesage-gaarvv.vercel.app",
     repo: "https://github.com/gaarvv/codesage",
     alt: "CodeSage’s home page: “Learn backend by running a railway”, over a train crossing a bridge by the sea.",
+    tint: "#cfe5e3",
   },
   {
     id: "crochet",
@@ -85,7 +105,8 @@ export const projects: Project[] = [
     stack: "React, Express, SQLite, Vercel Blob",
     url: "https://the-crochet.vercel.app",
     repo: "https://github.com/gaarvv/Crochet",
-    alt: "The Crochet shop’s home page, with handmade crochet clothing for sale.",
+    alt: "Crochet’s landing page: “crochet designer” in pink pixel letters above a field of pixel flowers, with a Try demo button.",
+    tint: "#e7dcf0",
   },
   {
     id: "papermind",
@@ -95,37 +116,40 @@ export const projects: Project[] = [
     stack: "Python, FastAPI, LangChain, ChromaDB",
     url: "https://papermind-frontend-orpin.vercel.app",
     repo: "https://github.com/gaarvv/papermind",
-    alt: "PaperMind answering a question about a sample PDF, with the cited lines highlighted on the page.",
+    alt: "PaperMind’s home page: “Ask your PDFs a question. See the lines that answer it.”, beside a sample page with the answering lines highlighted.",
+    tint: "#e9e4d8",
   },
 ];
 
-/** Garv's day job. At his request the product isn't named, but the figures are his. */
-export const marketplace = {
-  name: "B2B marketplace",
-  status: "My job as a Software Engineer at Dabhand Solutions",
-  what: "I build the backend of a B2B marketplace, mostly the parts that must happen exactly once, and fast.",
-  chart: {
-    title: "Company listing, median response time",
-    before: { label: "Before", ms: 293.6 },
-    after: { label: "After", ms: 24.4 },
-    note: "12× faster on a 3,000-company benchmark, from composite indexes and reworked queries. Bars are to scale.",
-  },
-  more: [
-    "Escrow payouts of more than ₹3\u00a0crore run exactly once: 0 duplicates when 200 requests tried to pay the same one at the same moment.",
-    "Hourly jobs that every server used to repeat now run once, behind a Redis lock.",
-    "I designed and shipped Dabhand’s payroll and QR-code attendance, used by 50 employees across 5 departments.",
+/**
+ * What Garv can be hired for, each with its proof. The marketplace is his day
+ * job: at his request it isn't named, but the figures are his.
+ */
+export const services = {
+  title: "I can help you with",
+  items: [
+    {
+      name: "AI products",
+      detail:
+        "Chat, search and writing features that answer from your own data, and say so when they can’t. PaperMind highlights the exact lines each answer came from, on the original page.",
+    },
+    {
+      name: "B2B platforms",
+      detail:
+        "Marketplaces, escrow and payouts, payroll and internal tools. At my day job, more than ₹3\u00a0crore in escrow payouts run exactly once: 0 duplicates when 200 requests tried to pay the same one at the same moment.",
+    },
+    {
+      name: "Fast, dependable backends",
+      detail:
+        "I find what’s slow and fix it. A marketplace’s company listing went from 293.6\u00a0ms to 24.4\u00a0ms, 12× faster, after composite indexes and reworked queries. Hourly jobs that every server repeated now run once, behind a Redis lock.",
+    },
   ],
-  stack: "Java, Spring Boot, PostgreSQL, Redis",
 };
 
 export const about = {
-  title: "I’m a software engineer in India, and I take on freelance and contract projects.",
+  title: "About me",
+  lead: "I’m a Software Engineer at Dabhand Solutions in India, on the backend of a B2B marketplace. I also shipped the company’s payroll and QR-code attendance, used by 50 employees.",
   facts: [
-    {
-      term: "Hire me for",
-      detail:
-        "AI features that answer from your own data, marketplaces with escrow and payouts, speeding up slow backends, and internal tools",
-    },
     { term: "I work in", detail: "Java, Spring Boot, Python, FastAPI, PostgreSQL, MySQL, Redis and Docker" },
     { term: "Now", detail: "Software Engineer at Dabhand Solutions, since July 2026" },
     { term: "Before", detail: "Marketing automation developer intern at Growth Natives, January to May 2026" },
@@ -135,7 +159,17 @@ export const about = {
 };
 
 export const contact = {
-  title: "Tell me what you’re building.",
-  lead: "Say what you need and when you need it. I’m on India time, UTC+5:30.",
+  title: ["Let’s work", "together"],
+  button: "Get in touch",
+  copy: "Copy the address",
+  time: "Local time",
+  socials: "Socials",
   colophon: "Set in Geist.",
+};
+
+export const menu = {
+  open: "Menu",
+  close: "Close",
+  navigation: "Navigation",
+  socials: "Socials",
 };

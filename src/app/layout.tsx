@@ -28,23 +28,24 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060a",
-  colorScheme: "dark",
+  themeColor: "#727677",
+  colorScheme: "light",
   viewportFit: "cover",
 };
+
+/**
+ * Before the first paint: `js` lets parts that need scripts hide without them,
+ * `still` remembers a visitor who paused the motion, and `greeted` skips the
+ * opening greeting after the first page view of a visit.
+ */
+const boot = `(function(d){d.classList.add("js");try{if(localStorage.getItem("motion")==="still")d.classList.add("still");if(sessionStorage.getItem("greeted"))d.classList.add("greeted");else sessionStorage.setItem("greeted","1")}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Geist, one variable font for every weight, sets all the type.
   return (
     <html lang="en-IN" className={GeistSans.variable} suppressHydrationWarning>
       <head>
-        {/* Before the first paint, so parts that need scripts can be hidden without them,
-            and so a visitor who paused the motion last time gets no entrance either. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add("js");try{if(localStorage.getItem("motion")==="still")document.documentElement.classList.add("still")}catch(e){}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
         {children}
