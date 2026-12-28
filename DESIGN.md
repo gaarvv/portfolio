@@ -35,7 +35,7 @@ Geist, from the `geist` npm package (self-hosted by `next/font`), at weight 450.
 
 ## Layout
 
-1. **Hero.** The photo fills the screen, with Garv's face in view at every shape of screen (`object-position: 53% 15%`). "Located in India" hangs off the left edge with a turning globe, "Freelance Software Engineer" sits right of centre under a ↘, and "Garv Shrivastava —" runs along the foot.
+1. **Hero.** The photo fills the screen: from a wide screen it shows him from the head to the waist, and on a phone his face fills the top. "Located in India" hangs off the left edge with a turning globe, "Freelance Software Engineer" sits right of centre under a ↘, and "Garv Shrivastava —" runs along the foot.
 2. **Intro.** One statement of what he builds, and beside it what with, the terms, and a round **About me**.
 3. **Recent work.** The four projects in Garv's order: Offerava (his own product, so it leads), CodeSage, Crochet, PaperMind. Each row is one link to the live site, in a new tab. **More on GitHub** below.
 4. **I can help you with.** AI products, B2B platforms, fast and dependable backends, each with its proof.
@@ -44,15 +44,20 @@ Geist, from the `geist` npm package (self-hosted by `next/font`), at weight 450.
 
 ## The photo
 
-Garv's own photo, which reached us at 1254 × 1254 and heavily compressed. `src/assets/garv.jpg` is that photo made sharper and better lit, nothing added and nothing taken away, on this machine alone (the photo was never uploaded anywhere):
+Garv's own photo, which reached us at 1254 × 1254 and heavily compressed. All the work on it ran on this machine; the photo was never uploaded anywhere.
 
-- Enlarged 2×, to 2508 × 2508: a touch of smoothing to calm the compression blocks, a lanczos resize, then sharpening.
-- Over the face, hair and collar, the same region enlarged by a super-resolution model (Swin2SR, real-world ×4, run locally with transformers.js) and blended in at half strength with a soft edge. Alone, the model makes eyes look painted; at half strength it gives crisp brows, eyes and beard and keeps the skin real.
-- Graded: a soft fill light on the face and neck (his face sat at 41% brightness against a background at 89%; now 48%), the bright background rolled off a little, the yellow-green bushes calmed, and a faint vignette.
+- **Enlarged 2×**, to 2508 × 2508: a touch of smoothing to calm the compression blocks, a lanczos resize, then sharpening.
+- **The face, hair and collar** are blended at half strength with the same region enlarged by a super-resolution model (Swin2SR, real-world ×4, run locally with transformers.js), for crisp brows and beard. Not around the eyes: there the model traced the lines under them and made them look puffy, so the eyes keep the plain enlargement, and the area under them is softened a little.
+- **Graded:** a soft fill light on the face and neck (his face sat at 41% brightness against a background at 89%; now 48%), the bright background rolled off a little, the yellow-green bushes calmed, and a faint vignette.
+- **Widened** to 4400 × 2708. Square, it had to be cropped hard on a wide screen, cutting into his head and making him look zoomed in. The background is out of focus, so it is carried on: the strip at each edge, which his arms never reach, is mirrored and stretched outward, the rows at the top likewise upward for room above his hair, and all of it is blurred more the further it is from the photo. Nothing of him is changed or repeated.
 
-`src/assets/garv-face.jpg` is the face cropped from it, for the footer. Over the photo, a soft shade sits behind the header, the role and the name, and the words have a faint shadow: white text measures 4.5:1 or better on the photo behind it, except where the huge name crosses the light shirt on phones.
+`src/assets/garv.jpg` is the result. `src/assets/garv-face.jpg`, for the footer, is the face cropped from the square version.
 
-To change the photo, replace both files and keep the face in the top half: the name runs across the lower third.
+On screen it covers the first screen, centred on him (`object-position: 50% 30%`). It is drawn wider than the screen on a tall one, so its `sizes` is `max(100vw, 163vh)` (the height times the photo's shape), or phones would fetch a picture a third as wide as they draw it.
+
+Over the photo, a soft shade sits behind the header, the role and the name, and stops above his hair, and the words have a faint shadow: white text measures 4.5:1 or better on the photo behind it, except where the huge name crosses the light shirt on phones.
+
+To change the photo, keep him centred with room above his head, and the face in the top half: the name runs across the lower third.
 
 ## The work list
 

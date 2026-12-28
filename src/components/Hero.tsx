@@ -19,7 +19,9 @@ export function Hero() {
           alt=""
           preload
           fetchPriority="high"
-          sizes="100vw"
+          // It covers the screen, so on a tall screen it is drawn wider than the
+          // screen: as wide as the height times the photo's shape (4400 × 2708).
+          sizes="max(100vw, 163vh)"
           placeholder="blur"
           quality={90}
         />
