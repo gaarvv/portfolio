@@ -2,7 +2,7 @@ import Image from "next/image";
 import { contact, enquiryHref, site } from "@/content";
 import { CopyEmail } from "@/components/CopyEmail";
 import { LocalTime } from "@/components/LocalTime";
-import { portrait } from "@/lib/portrait";
+import { avatar } from "@/lib/portrait";
 
 /**
  * The close: one big invitation, the button that starts an email, the
@@ -15,8 +15,8 @@ export function Contact() {
       <div className="footer__inner" data-footer-inner>
         <h2 id="contact-title" className="footer__title">
           <span className="footer__line">
-            {portrait ? (
-              <Image className="footer__avatar" src={portrait} alt="" sizes="5rem" quality={90} />
+            {avatar ? (
+              <Image className="footer__avatar" src={avatar} alt="" sizes="5rem" quality={90} />
             ) : null}
             {contact.title[0]}
           </span>

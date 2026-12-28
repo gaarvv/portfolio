@@ -18,7 +18,7 @@ All copy lives in [`src/content.ts`](src/content.ts): the hero, the intro, the f
 Things you may want to set:
 
 - `site.resumeUrl`: put the PDF in `public/` and set the path. The current résumé has a phone number on it, so the site leaves it out.
-- `src/lib/portrait.ts`: Garv's photo for the hero and the footer. Put it in `src/assets/` and import it there.
+- `src/lib/portrait.ts`: Garv's photo for the first screen and his face for the footer, from `src/assets/garv.jpg` and `garv-face.jpg`. DESIGN.md says how they were made.
 - `public/llms.txt`: a plain-text summary for AI assistants. Update it when the services, projects or contact details change.
 
 ## Change a project’s demo

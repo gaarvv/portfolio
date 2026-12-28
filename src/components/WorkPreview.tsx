@@ -19,8 +19,9 @@ const thrifty = () => Boolean(connection()?.saveData) || /2g|3g/.test(connection
  * The demos for the project list.
  *
  * With a mouse: a window follows the pointer over the list, a little behind
- * it, and slides to the demo of the row underneath. A "View" disc follows a
- * little further behind. Only the demo on show plays.
+ * it, and slides to the demo of the row underneath. A "View" disc stands in
+ * for the pointer, keeping close to it, so it floats over the window as the
+ * window catches up. Only the demo on show plays.
  *
  * On touch screens and narrow windows, each row is a card (see Work), and
  * the card that's most in view plays its demo, unless motion is paused.
@@ -52,10 +53,10 @@ export function WorkPreview({ items }: { items: Item[] }) {
     let placed = false;
 
     const tick = () => {
-      at.x += (pointer.x - at.x) * 0.14;
-      at.y += (pointer.y - at.y) * 0.14;
-      disc.x += (pointer.x - disc.x) * 0.1;
-      disc.y += (pointer.y - disc.y) * 0.1;
+      at.x += (pointer.x - at.x) * 0.12;
+      at.y += (pointer.y - at.y) * 0.12;
+      disc.x += (pointer.x - disc.x) * 0.32;
+      disc.y += (pointer.y - disc.y) * 0.32;
       boxEl.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`;
       viewEl.style.transform = `translate3d(${disc.x}px, ${disc.y}px, 0)`;
       const settled =

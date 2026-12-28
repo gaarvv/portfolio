@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ Tokens */
 
 :root {
-  --stage: #727677; /* the first screen's grey; white type on it is 4.6:1 */
+  --stage: #75746a; /* the first screen before the photo, its average colour; white type on it is 4.6:1 */
   --paper: #ffffff;
   --ink: #1c1d20;
   --night: #1c1d20; /* the footer */
@@ -389,6 +389,7 @@ html:not(.js) .preloader,
 
 .hero {
   position: relative;
+  isolation: isolate;
   height: 100svh;
   min-height: 32rem;
   overflow: hidden;
@@ -398,11 +399,43 @@ html:not(.js) .preloader,
 
 .hero__photo {
   position: absolute;
+  z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 15%;
+  object-position: 53% 15%; /* his face in view, at every shape of screen */
+}
+
+/* Shade where the white words sit on the photo: the header (most behind
+   the brand, over the bright pillar), the role, and the foot under the name. */
+.hero--photo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(42% 34% at 0% 0%, rgb(0 0 0 / 0.5), transparent),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent 28%),
+    linear-gradient(to top, rgb(0 0 0 / 0.46), transparent 52%);
+  pointer-events: none;
+}
+
+@media (min-width: 48em) {
+  .hero--photo::after {
+    background:
+      radial-gradient(42% 34% at 0% 0%, rgb(0 0 0 / 0.5), transparent),
+      radial-gradient(30% 26% at 84% 46%, rgb(0 0 0 / 0.42), transparent),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent 28%),
+      linear-gradient(to top, rgb(0 0 0 / 0.46), transparent 52%);
+  }
+}
+
+/* A faint shadow lifts the words off the brightest parts of the photo. The
+   header only ever sits on the first screen. */
+.hero--photo,
+.header {
+  text-shadow: 0 0 1.5rem rgb(0 0 0 / 0.3);
 }
 
 /* "Located in India", hung off the left edge, with a turning globe. */
@@ -868,13 +901,14 @@ html:not(.js) .preloader,
   position: absolute;
   inset: 0;
   overflow: hidden;
-  translate: -50% -50%;
-  transform: scale(0);
+  /* Centred on the pointer. One transform, not translate beside it: the
+     build's minifier drops a translate that shares a rule with a transform. */
+  transform: translate(-50%, -50%) scale(0);
   transition: transform 0.45s var(--ease);
 }
 
 .preview[data-on] .preview__window {
-  transform: scale(1);
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .preview__track {
@@ -915,13 +949,12 @@ html:not(.js) .preloader,
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  translate: -50% -50%;
-  transform: scale(0);
+  transform: translate(-50%, -50%) scale(0);
   transition: transform 0.4s var(--ease);
 }
 
 .preview__view[data-on] span {
-  transform: scale(1);
+  transform: translate(-50%, -50%) scale(1);
 }
 
 @media not ((min-width: 64em) and (hover: hover) and (pointer: fine)) {
@@ -1423,6 +1456,10 @@ html:not(.js) .follow {
     animation: drop 1s var(--ease-out) var(--enter, 2.55s) both;
   }
 
+  .js .hero__photo {
+    animation: settle 1.8s var(--ease-out) var(--enter, 2.55s) both;
+  }
+
   .js.greeted,
   .js.still {
     --enter: 0.05s;
@@ -1432,6 +1469,12 @@ html:not(.js) .follow {
 @keyframes rise {
   from {
     transform: translateY(35%);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
   }
 }
 

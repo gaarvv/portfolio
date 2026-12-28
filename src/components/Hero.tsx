@@ -3,7 +3,7 @@ import { hero, site } from "@/content";
 import { portrait } from "@/lib/portrait";
 
 /**
- * The first screen: Garv on a grey stage, where he is and what he does, and
+ * The first screen: Garv's photo, where he is and what he does, and
  * his name running across it. The name scrolls by itself and turns round
  * with the page's direction (see Motion); without motion it stands still.
  * The heading is the first copy of the name; the second is for the loop.
@@ -11,7 +11,7 @@ import { portrait } from "@/lib/portrait";
 export function Hero() {
   const name = `${site.name}`;
   return (
-    <section id="top" className="hero" aria-labelledby="hero-title">
+    <section id="top" className={portrait ? "hero hero--photo" : "hero"} aria-labelledby="hero-title">
       {portrait ? (
         <Image
           className="hero__photo"

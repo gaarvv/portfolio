@@ -8,13 +8,13 @@ This site follows that one's layout and motion: the big running name over a port
 
 ## The idea
 
-A grey first screen with Garv's photo and his name running across it, then white pages of quiet type, so the four demos are the brightest things below the fold. One colour, a blue, marks the one action: get in touch. Nothing is drawn with WebGL, and there is no canvas.
+A first screen filled with Garv's photo and his name running across it, then white pages of quiet type, so the four demos are the brightest things below the fold. One colour, a blue, marks the one action: get in touch. Nothing is drawn with WebGL, and there is no canvas.
 
 ## Palette
 
 | Token           | Value                | Use                                                         |
 | --------------- | -------------------- | ----------------------------------------------------------- |
-| `--stage`       | `#727677`            | The first screen behind the photo; white type on it is 4.6:1 |
+| `--stage`       | `#75746a`            | The first screen until the photo arrives, its average colour; white type on it is 4.6:1 |
 | `--paper`       | `#ffffff`            | Every section after the first screen                        |
 | `--ink`         | `#1c1d20`            | The ink, and round buttons on paper                         |
 | `--night`       | `#1c1d20`            | The footer                                                  |
@@ -27,7 +27,7 @@ A grey first screen with Garv's photo and his name running across it, then white
 
 Each project has its own pale tint behind its picture: Offerava pink, CodeSage green, Crochet lilac, PaperMind sand (`tint` in `src/content.ts`).
 
-When Garv's photo is in, match `--stage` and `themeColor` in `src/app/layout.tsx` to the wall behind him, and keep white type on it at 4.5:1 or better.
+`themeColor` in `src/app/layout.tsx` (`#585855`) is the colour along the top of the first screen on a phone, so the browser's bar runs on from it.
 
 ## Type
 
@@ -35,16 +35,28 @@ Geist, from the `geist` npm package (self-hosted by `next/font`), at weight 450.
 
 ## Layout
 
-1. **Hero.** The photo fills the screen (it's in `src/lib/portrait.ts`; until it's added the grey stands alone). "Located in India" hangs off the left edge with a turning globe, "Freelance Software Engineer" sits right of centre under a ↘, and "Garv Shrivastava —" runs along the foot.
+1. **Hero.** The photo fills the screen, with Garv's face in view at every shape of screen (`object-position: 53% 15%`). "Located in India" hangs off the left edge with a turning globe, "Freelance Software Engineer" sits right of centre under a ↘, and "Garv Shrivastava —" runs along the foot.
 2. **Intro.** One statement of what he builds, and beside it what with, the terms, and a round **About me**.
 3. **Recent work.** The four projects in Garv's order: Offerava (his own product, so it leads), CodeSage, Crochet, PaperMind. Each row is one link to the live site, in a new tab. **More on GitHub** below.
 4. **I can help you with.** AI products, B2B platforms, fast and dependable backends, each with its proof.
 5. **About me.** One paragraph and five facts.
 6. **Footer.** "Let's work together", the blue **Get in touch**, the email and a button to copy it, local time in India, socials.
 
+## The photo
+
+Garv's own photo, which reached us at 1254 × 1254 and heavily compressed. `src/assets/garv.jpg` is that photo made sharper and better lit, nothing added and nothing taken away, on this machine alone (the photo was never uploaded anywhere):
+
+- Enlarged 2×, to 2508 × 2508: a touch of smoothing to calm the compression blocks, a lanczos resize, then sharpening.
+- Over the face, hair and collar, the same region enlarged by a super-resolution model (Swin2SR, real-world ×4, run locally with transformers.js) and blended in at half strength with a soft edge. Alone, the model makes eyes look painted; at half strength it gives crisp brows, eyes and beard and keeps the skin real.
+- Graded: a soft fill light on the face and neck (his face sat at 41% brightness against a background at 89%; now 48%), the bright background rolled off a little, the yellow-green bushes calmed, and a faint vignette.
+
+`src/assets/garv-face.jpg` is the face cropped from it, for the footer. Over the photo, a soft shade sits behind the header, the role and the name, and the words have a faint shadow: white text measures 4.5:1 or better on the photo behind it, except where the huge name crosses the light shirt on phones.
+
+To change the photo, replace both files and keep the face in the top half: the name runs across the lower third.
+
 ## The work list
 
-- On a wide screen with a mouse, it is a list: big names on the left, what each one is on the right. Point at a row and the others grey out, and a window opens at the pointer with that project's demo playing on its tint, a blue View disc on top. The window and the disc follow the pointer with a little lag, and slide from one project to the next. Keyboard focus shows the same row state, without the window.
+- On a wide screen with a mouse, it is a list: big names on the left, what each one is on the right. Point at a row and the others grey out, and a window opens, centred on the pointer, with that project's demo playing on its tint. A blue View disc takes the pointer's place and keeps close to it, while the window trails a little behind and slides from one project to the next. Keyboard focus shows the same row state, without the window.
 - Everywhere else (touch screens, tablets, narrow windows) the projects are cards: the picture on its tint, the name, a hairline, what it is. The card most in view plays its demo, one at a time.
 - With motion paused or reduced, or when the browser asks to save data, cards don't play by themselves. The list's window still plays the demo you point at, because you asked for it.
 
@@ -56,6 +68,7 @@ The demos are real recordings of the live sites, made with Playwright and encode
 - **Smooth scroll.** [Lenis](https://lenis.darkroom.engineering) eases the wheel. The page still scrolls natively, so the scrollbar, keys and find-in-page work as usual. Links to a section glide there and move focus to it.
 - **The running name** drifts left, speeds up with the scroll, and turns round when you scroll back up. It stops while the hero is off screen.
 - **Words** of the section titles rise into place as they come into view.
+- **The photo** settles from a slight zoom as the greeting lifts.
 - **Round buttons** lean towards the pointer, and fill from the bottom on hover.
 - **The footer** rises from under the page; the white edge above it bulges and flattens as it comes up.
 - **The menu.** Once the header scrolls away, a round menu button appears top right. It opens a dark panel from the right with the sections and the socials. While it's open, the page holds still, Tab stays inside it, and Escape or a click outside closes it.
@@ -71,7 +84,11 @@ One `requestAnimationFrame` loop in `src/components/Motion.tsx` runs Lenis, the 
 
 ## Preview image
 
-`src/app/opengraph-image.jpg` is 1200 × 630 and kept under 300 KB, because WhatsApp skips heavy previews. Take it again when Garv's photo is in, and whenever the hero changes.
+`src/app/opengraph-image.jpg` is a screenshot of the real first screen at 1200 × 630, with the name fitted to the width, the links swapped for the site's address, and nothing moving. It's kept under 300 KB, because WhatsApp skips heavy previews. Take it again whenever the first screen changes.
+
+## A trap in the build
+
+The build's CSS minifier drops a `translate:` that shares a rule with a `transform:`, without a warning. It's why the work list's window once sat with its corner on the pointer. Put the move inside the `transform` instead: `transform: translate(-50%, -50%) scale(1)`.
 
 ## Rules that still hold
 
