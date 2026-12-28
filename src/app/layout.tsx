@@ -2,29 +2,33 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/content";
+import { siteUrl } from "@/lib/url";
 import "./globals.css";
 
-const siteUrl =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
-
-const title = `${site.name}, ${site.role}`;
+const { title, description } = site;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
-  description: site.description,
+  description,
+  authors: [{ name: site.name, url: "/" }],
+  creator: site.name,
   alternates: { canonical: "/" },
+  // Search engines may show a large preview of the photo and a full snippet.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   openGraph: {
     type: "website",
     url: "/",
     title,
-    description: site.description,
+    description,
     siteName: site.name,
+    locale: "en_IN",
   },
-  twitter: { card: "summary_large_image", title, description: site.description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {
@@ -35,10 +39,9 @@ export const viewport: Viewport = {
 
 /**
  * Before the first paint: `js` lets parts that need scripts hide without them,
- * `still` remembers a visitor who paused the motion, and `greeted` skips the
- * opening greeting after the first page view of a visit.
+ * and `greeted` skips the opening greeting after the first page view of a visit.
  */
-const boot = `(function(d){d.classList.add("js");try{if(localStorage.getItem("motion")==="still")d.classList.add("still");if(sessionStorage.getItem("greeted"))d.classList.add("greeted");else sessionStorage.setItem("greeted","1")}catch(e){}})(document.documentElement)`;
+const boot = `(function(d){d.classList.add("js");try{if(sessionStorage.getItem("greeted"))d.classList.add("greeted");else sessionStorage.setItem("greeted","1")}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Geist, one variable font for every weight, sets all the type.

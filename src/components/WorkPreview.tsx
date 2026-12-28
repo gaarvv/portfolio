@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { isStill, watchStill } from "@/lib/motion";
+import { prefersLessMotion, watchLessMotion } from "@/lib/motion";
 import { whenSettled } from "@/lib/settled";
 
 type Item = { id: string; tint: string; poster: StaticImageData };
@@ -24,7 +24,7 @@ const thrifty = () => Boolean(connection()?.saveData) || /2g|3g/.test(connection
  * window catches up. Only the demo on show plays.
  *
  * On touch screens and narrow windows, each row is a card (see Work), and
- * the card that's most in view plays its demo, unless motion is paused.
+ * the card that's most in view plays its demo, unless motion is reduced.
  *
  * Without scripts, the list still works: every row is a plain link.
  */
@@ -174,7 +174,7 @@ export function WorkPreview({ items }: { items: Item[] }) {
     const update = () => {
       let best = -1;
       let most = 0.6;
-      if (!mq.matches && !isStill() && !connection()?.saveData) {
+      if (!mq.matches && !prefersLessMotion() && !connection()?.saveData) {
         seen.forEach((ratio, i) => {
           if (ratio >= most) {
             most = ratio;
@@ -200,7 +200,7 @@ export function WorkPreview({ items }: { items: Item[] }) {
     media.forEach((el) => watch.observe(el));
     const playing = (event: Event) => (event.target as HTMLElement).parentElement?.setAttribute("data-playing", "");
     clips.forEach((clip) => clip?.addEventListener("playing", playing));
-    const stop = watchStill(update);
+    const stop = watchLessMotion(update);
     mq.addEventListener("change", update);
     return () => {
       watch.disconnect();

@@ -1,6 +1,62 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import { hero, site } from "@/content";
-import { portrait } from "@/lib/portrait";
+import { portrait, portraitUpright } from "@/lib/portrait";
+
+/** Phones held upright, which get the middle of the photo instead of all of it. */
+const UPRIGHT = "(max-width: 47.99em) and (orientation: portrait)";
+/** Everything else, which gets the wide photo. */
+const WIDE = "(min-width: 48em), (orientation: landscape)";
+
+/**
+ * Garv's photo, covering the first screen. A phone held upright shows only its
+ * middle, so it gets the copy cut to that (see "The photo" in DESIGN.md) and
+ * decodes a quarter as many pixels. Both copies are fetched early and first,
+ * each only where it is used.
+ */
+function Photo() {
+  if (!portrait) return null;
+  const common = {
+    // Named, so image search can tie the photo to him.
+    alt: "Garv Shrivastava in a navy blazer, outdoors",
+    quality: 90,
+    placeholder: "blur",
+    loading: "eager",
+    fetchPriority: "high",
+  } as const;
+  // It covers the screen, so on a tall screen it is drawn wider than the
+  // screen: as wide as the height times the photo's shape (4400 × 2708 for
+  // the wide copy, 0.6 for the upright one).
+  const wide = getImageProps({ ...common, src: portrait, sizes: "max(100vw, 163vh)", className: "hero__photo" }).props;
+  const upright = portraitUpright
+    ? getImageProps({ ...common, src: portraitUpright, sizes: "max(100vw, 60vh)" }).props
+    : null;
+
+  preload(wide.src, {
+    as: "image",
+    imageSrcSet: wide.srcSet,
+    imageSizes: wide.sizes,
+    fetchPriority: "high",
+    media: upright ? WIDE : undefined,
+  });
+  // The image is next/image's own, from getImageProps: only the <picture> around it is by hand.
+  // eslint-disable-next-line @next/next/no-img-element
+  const img = <img {...wide} alt={wide.alt} />;
+  if (!upright) return img;
+  preload(upright.src, {
+    as: "image",
+    imageSrcSet: upright.srcSet,
+    imageSizes: upright.sizes,
+    fetchPriority: "high",
+    media: UPRIGHT,
+  });
+  return (
+    <picture>
+      <source media={UPRIGHT} srcSet={upright.srcSet} sizes={upright.sizes} width={upright.width} height={upright.height} />
+      {img}
+    </picture>
+  );
+}
 
 /**
  * The first screen: Garv's photo, where he is and what he does, and
@@ -12,20 +68,7 @@ export function Hero() {
   const name = `${site.name}`;
   return (
     <section id="top" className={portrait ? "hero hero--photo" : "hero"} aria-labelledby="hero-title">
-      {portrait ? (
-        <Image
-          className="hero__photo"
-          src={portrait}
-          alt=""
-          preload
-          fetchPriority="high"
-          // It covers the screen, so on a tall screen it is drawn wider than the
-          // screen: as wide as the height times the photo's shape (4400 × 2708).
-          sizes="max(100vw, 163vh)"
-          placeholder="blur"
-          quality={90}
-        />
-      ) : null}
+      <Photo />
       <div className="hero__hanger">
         <p>
           {hero.located.map((line) => (

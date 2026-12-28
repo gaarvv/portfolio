@@ -9,7 +9,8 @@ export const site = {
   name: "Garv Shrivastava",
   /** The wordmark: "© Built by Garv", which rolls over to the full name on hover. */
   short: "Garv",
-  role: "AI products and B2B platforms",
+  /** The page's title in search results and tabs: under 60 characters, so it isn't cut off. */
+  title: "Garv Shrivastava: Freelance Software Engineer, AI and B2B",
   email: "garvshrivastava2403@gmail.com",
   /** Prefilled subject line for project emails. */
   enquirySubject: "Project enquiry",
@@ -22,8 +23,9 @@ export const site = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/gaarvv" },
     { label: "LeetCode", href: "https://leetcode.com/u/gaarvv" },
   ],
+  /** The summary under the title in search results: under 160 characters. */
   description:
-    "Garv Shrivastava builds AI products and B2B platforms. Four of them are live: Offerava, CodeSage, Crochet and PaperMind.",
+    "Garv Shrivastava is a freelance software engineer in India who builds AI products and B2B platforms in Java, Spring Boot, Python and FastAPI. Four are live.",
 };
 
 /** The page's one action: an email with the subject already filled in. */

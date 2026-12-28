@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { projects, site, work } from "@/content";
-import { MotionToggle } from "@/components/MotionToggle";
 import { WorkPreview } from "@/components/WorkPreview";
 import offerava from "@/assets/work/offerava.jpg";
 import codesage from "@/assets/work/codesage.jpg";
@@ -23,7 +22,6 @@ export function Work() {
         <h2 id="work-title" className="label">
           {work.title}
         </h2>
-        <MotionToggle />
       </div>
       <ul className="work__list" data-work>
         {projects.map((project, i) => (

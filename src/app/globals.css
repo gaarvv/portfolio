@@ -188,8 +188,7 @@ video {
 }
 
 html:not(.js) .preloader,
-.greeted .preloader,
-.still .preloader {
+.greeted .preloader {
   display: none;
 }
 
@@ -726,26 +725,6 @@ html:not(.js) .preloader,
 .pill:active,
 .burger:active {
   transform: scale(0.96);
-}
-
-/* The motion switch beside the work. */
-.motion {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  color: var(--quiet);
-  transition: color 0.2s;
-}
-
-.motion:hover {
-  color: var(--ink);
-}
-
-.motion__icon {
-  width: 0.65em;
-  height: 0.65em;
-  fill: currentColor;
 }
 
 /* ------------------------------------------------------------------- Work */
@@ -1463,8 +1442,7 @@ html:not(.js) .follow {
     animation: settle 1.8s var(--ease-out) var(--enter, 2.55s) both;
   }
 
-  .js.greeted,
-  .js.still {
+  .js.greeted {
     --enter: 0.05s;
   }
 }
@@ -1495,10 +1473,6 @@ html:not(.js) .follow {
 }
 
 /* ----------------------------------------------------------- Less motion */
-
-.still .hero__meridian {
-  animation: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .preloader {

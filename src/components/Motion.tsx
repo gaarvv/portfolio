@@ -2,21 +2,19 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { isStill } from "@/lib/motion";
 import { scrollToTarget, setLenis } from "@/lib/scroll";
 
 /** Motion is for anyone who hasn't asked for less of it. */
 const MOVE = "(prefers-reduced-motion: no-preference)";
 /** Magnetic buttons need a mouse. */
 const FINE = "(hover: hover) and (pointer: fine)";
-/** How fast the name runs across the first screen: half the track (one copy of the name) per 26 s. */
-const NAME_SPEED = 50 / 26_000;
+/** How long the name takes to run one copy of itself (half the track) across the first screen. */
+const NAME_LAP = 26_000;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * Everything on the page that moves, in one place and one frame loop, so
- * nothing competes for frames:
+ * Everything on the page that moves, in one place:
  *
  * - The smooth scroll (Lenis), which leaves the browser's own scroll in
  *   charge: the scrollbar, keys and find-in-page all still work.
@@ -27,6 +25,13 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * - Headings that rise a word at a time as they come into view.
  * - Buttons that lean towards the pointer.
  * - Links to parts of the page, which glide there and move the focus along.
+ *
+ * None of it runs on every frame while the page is still. The name is a Web
+ * Animation, which the browser runs on the graphics card, and scrolling only
+ * turns it round or speeds it up. Lenis sleeps until the page is scrolled.
+ * The footer works from the scroll position Lenis already knows, and measures
+ * the page only when its size changes, so phones are never made to lay the
+ * page out again just to move it.
  *
  * With reduced motion none of it runs, and the page is plain and still. It
  * renders nothing itself.
@@ -74,59 +79,81 @@ export function Motion() {
       return () => cleanups.forEach((cleanup) => cleanup());
     }
 
-    const lenis = new Lenis({ lerp: 0.1, stopInertiaOnNavigate: true });
+    // Lenis runs its own frames, and only while the page is moving.
+    const lenis = new Lenis({ lerp: 0.1, stopInertiaOnNavigate: true, autoRaf: true });
     setLenis(lenis);
     cleanups.push(() => {
       setLenis(null);
       lenis.destroy();
     });
 
-    // The name on the first screen.
+    // The name on the first screen: one copy of it across, then round again.
     const hero = document.querySelector<HTMLElement>(".hero");
     const track = document.querySelector<HTMLElement>("[data-marquee-track]");
-    let heroInView = true;
-    if (hero) {
-      const watch = new IntersectionObserver(([entry]) => (heroInView = entry.isIntersecting));
-      watch.observe(hero);
-      cleanups.push(() => watch.disconnect());
+    const name = track?.animate([{ transform: "translate3d(0, 0, 0)" }, { transform: "translate3d(-50%, 0, 0)" }], {
+      duration: NAME_LAP,
+      iterations: Infinity,
+    });
+    if (name) {
+      // Start far into the loop, so running it backwards never reaches the start, where it would stop.
+      name.currentTime = NAME_LAP * 10_000;
+      // It rests while the first screen is out of view.
+      const watch = new IntersectionObserver(([entry]) => (entry.isIntersecting ? name.play() : name.pause()));
+      if (hero) watch.observe(hero);
+      cleanups.push(() => {
+        watch.disconnect();
+        name.cancel();
+      });
     }
-    let x = 0;
-    let direction = -1;
+    // Forwards runs the name to the left, as the page goes down; scrolling up turns it round.
+    let direction = 1;
+    let rate = 1;
 
-    // The footer rising.
+    // The footer rising, worked out from where it sits on the page, which is measured only when that changes.
     const footer = document.querySelector<HTMLElement>(".footer");
     const curve = document.querySelector<HTMLElement>(".curve__shape");
     const inner = document.querySelector<HTMLElement>("[data-footer-inner]");
-
-    let last = performance.now();
-    let frame = 0;
-    const loop = (now: number) => {
-      const dt = Math.min(now - last, 64);
-      last = now;
-      lenis.raf(now);
-      if (lenis.direction) direction = lenis.direction > 0 ? -1 : 1;
-
-      if (track && heroInView && !isStill()) {
-        const boost = 1 + clamp(Math.abs(lenis.velocity) / 12, 0, 4);
-        x += direction * dt * NAME_SPEED * boost;
-        if (x <= -50) x += 50;
-        if (x > 0) x -= 50;
-        track.style.transform = `translate3d(${x}%, 0, 0)`;
-      }
-
-      if (footer && curve && inner) {
-        const top = footer.getBoundingClientRect().top;
-        const height = window.innerHeight;
-        if (top < height) {
-          const risen = clamp((height - top) / Math.min(footer.offsetHeight, height), 0, 1);
-          curve.style.transform = `scaleY(${1 - risen})`;
-          inner.style.transform = `translate3d(0, ${(risen - 1) * 30}%, 0)`;
-        }
-      }
-      frame = requestAnimationFrame(loop);
+    let footerTop = 0;
+    let footerHeight = 1;
+    let screen = 1;
+    let risen = -1;
+    const placeFooter = () => {
+      if (!curve || !inner) return;
+      const top = footerTop - lenis.scroll;
+      const next = top < screen ? clamp((screen - top) / Math.min(footerHeight, screen), 0, 1) : 0;
+      if (next === risen) return;
+      risen = next;
+      curve.style.transform = `scaleY(${1 - risen})`;
+      inner.style.transform = `translate3d(0, ${(risen - 1) * 30}%, 0)`;
     };
-    frame = requestAnimationFrame(loop);
-    cleanups.push(() => cancelAnimationFrame(frame));
+    const measure = () => {
+      screen = window.innerHeight;
+      if (footer) {
+        footerTop = footer.getBoundingClientRect().top + window.scrollY;
+        footerHeight = footer.offsetHeight || 1;
+      }
+      placeFooter();
+    };
+    // Called once on its own as it starts, then whenever the page's height changes.
+    const resized = new ResizeObserver(measure);
+    resized.observe(document.body);
+    window.addEventListener("resize", measure);
+    cleanups.push(() => {
+      resized.disconnect();
+      window.removeEventListener("resize", measure);
+    });
+
+    const scrolled = () => {
+      if (lenis.direction) direction = lenis.direction > 0 ? 1 : -1;
+      const next = direction * (1 + clamp(Math.abs(lenis.velocity) / 12, 0, 4));
+      // Small changes in speed aren't worth sending to the graphics card, but the speed it settles at is.
+      if (name && (Math.abs(next - rate) > 0.05 || (lenis.velocity === 0 && next !== rate))) {
+        rate = next;
+        name.updatePlaybackRate(rate);
+      }
+      placeFooter();
+    };
+    cleanups.push(lenis.on("scroll", scrolled));
 
     // Buttons that lean towards the pointer, and their labels a little further.
     if (window.matchMedia(FINE).matches) {

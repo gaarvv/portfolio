@@ -8,6 +8,7 @@ import { Motion } from "@/components/Motion";
 import { Preloader } from "@/components/Preloader";
 import { Services } from "@/components/Services";
 import { Work } from "@/components/Work";
+import { StructuredData } from "@/components/StructuredData";
 
 export default function Home() {
   return (
@@ -31,6 +32,7 @@ export default function Home() {
       <Contact />
       <Menu />
       <Motion />
+      <StructuredData />
     </>
   );
 }

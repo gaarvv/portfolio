@@ -57,19 +57,21 @@ On screen it covers the first screen, centred on him (`object-position: 50% 30%`
 
 Over the photo, a soft shade sits behind the header, the role and the name, and stops above his hair, and the words have a faint shadow: white text measures 4.5:1 or better on the photo behind it, except where the huge name crosses the light shirt on phones.
 
-To change the photo, keep him centred with room above his head, and the face in the top half: the name runs across the lower third.
+Phones held upright get `src/assets/garv-phone.jpg` instead: the middle of the same photo, its full height and 0.6 of the height wide, which is all a phone shows of the wide one. That is a quarter of the pixels to fetch and decode (40 KB instead of 96 KB on a typical Android phone), and its `sizes` is `max(100vw, 60vh)`. Every other screen, including a phone on its side, gets the wide photo, and each screen fetches only its own copy.
+
+To change the photo, keep him centred with room above his head, and the face in the top half: the name runs across the lower third. Then cut the phone copy again from the new wide photo: the full height, and the middle 0.6 × the height of its width.
 
 ## The work list
 
 - On a wide screen with a mouse, it is a list: big names on the left, what each one is on the right. Point at a row and the others grey out, and a window opens, centred on the pointer, with that project's demo playing on its tint. A blue View disc takes the pointer's place and keeps close to it, while the window trails a little behind and slides from one project to the next. Keyboard focus shows the same row state, without the window.
 - Everywhere else (touch screens, tablets, narrow windows) the projects are cards: the picture on its tint, the name, a hairline, what it is. The card most in view plays its demo, one at a time.
-- With motion paused or reduced, or when the browser asks to save data, cards don't play by themselves. The list's window still plays the demo you point at, because you asked for it.
+- With reduced motion, or when the browser asks to save data, cards don't play by themselves. The list's window still plays the demo you point at, because you asked for it.
 
 The demos are real recordings of the live sites, made with Playwright and encoded with the ffmpeg build Playwright ships, as VP9 WebM with no sound, in `public/work`; the posters, each the video's first frame, are in `src/assets/work`. All four run at 60 frames a second: every frame is drawn on Playwright's fake clock, 1/60 s after the last, with the scrolling, pointer and typing scripted frame by frame, and the last 0.6 s dissolves into the first frame so the loop has no seam. Videos load only once the page has settled and the list is near.
 
 ## Motion
 
-- **Hello.** On the first visit in a session, "Hello" turns through Hindi, French, Spanish, Italian, Portuguese, Japanese and German, then the curtain lifts on a curve and the hero rises in. It's CSS only, and it's skipped on later visits in the same session, with motion paused, with reduced motion and without JavaScript.
+- **Hello.** On the first visit in a session, "Hello" turns through Hindi, French, Spanish, Italian, Portuguese, Japanese and German, then the curtain lifts on a curve and the hero rises in. It's CSS only, and it's skipped on later visits in the same session, with reduced motion and without JavaScript.
 - **Smooth scroll.** [Lenis](https://lenis.darkroom.engineering) eases the wheel. The page still scrolls natively, so the scrollbar, keys and find-in-page work as usual. Links to a section glide there and move focus to it.
 - **The running name** drifts left, speeds up with the scroll, and turns round when you scroll back up. It stops while the hero is off screen.
 - **Words** of the section titles rise into place as they come into view.
@@ -78,7 +80,7 @@ The demos are real recordings of the live sites, made with Playwright and encode
 - **The footer** rises from under the page; the white edge above it bulges and flattens as it comes up.
 - **The menu.** Once the header scrolls away, a round menu button appears top right. It opens a dark panel from the right with the sections and the socials. While it's open, the page holds still, Tab stays inside it, and Escape or a click outside closes it.
 
-One `requestAnimationFrame` loop in `src/components/Motion.tsx` runs Lenis, the name and the footer, and it only writes transforms. **Pause motion**, beside the work, stops the name and the demos playing by themselves; it is remembered (`src/lib/motion.ts`), and until someone chooses, it follows the system's reduced-motion setting.
+Nothing runs on every frame while the page is still (`src/components/Motion.tsx`). The name is a Web Animation, which the browser runs on the graphics card, and scrolling only turns it round or speeds it up. Lenis wakes only while the page scrolls. The footer works from the scroll position Lenis already has, and measures the page only when its size changes: measuring it every frame made phones lay the whole page out again on every frame. Everything here only writes transforms. There is no pause switch on the page; the system's reduced-motion setting is what stops motion.
 
 ## Works everywhere
 

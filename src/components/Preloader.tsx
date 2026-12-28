@@ -4,7 +4,7 @@ import { greetings } from "@/content";
  * "Hello" in a few languages while the page opens, then the curtain lifts.
  * It's all CSS, so it never waits on a script, and it plays once a visit: the
  * script in the layout marks a visit that has seen it. It isn't shown without
- * scripts, with motion paused or reduced, or to anyone who has seen it this visit.
+ * scripts, with reduced motion, or to anyone who has seen it this visit.
  */
 export function Preloader() {
   return (
